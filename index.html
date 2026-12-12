@@ -1,0 +1,2980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#172554" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HablaFlow" />
+  <title>HablaFlow — Español Interactivo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F8FAFC',
+            parchment: '#F1F5F9',
+            crimson: { DEFAULT: '#0F766E', dark: '#115E59', light: '#CCFBF1' },
+            indigoDeep: { DEFAULT: '#172554', light: '#1E3A8A' },
+            gold: { DEFAULT: '#F59E0B', light: '#FEF3C7' },
+            edNavy: '#172554',
+            edTeal: '#0F766E',
+            edBg: '#F8FAFC',
+            edCard: '#FFFFFF',
+            edAmber: '#F59E0B',
+            edText: '#0F172A',
+            edMuted: '#64748B',
+            edBorder: '#E2E8F0',
+            edSuccess: '#15803D',
+            edError: '#DC2626'
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    html, body {
+      min-height: 100%;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #F8FAFC;
+      background-image: none;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    body:not(.dark-mode) header {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #E2E8F0 !important;
+    }
+    body:not(.dark-mode) nav.fixed {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      border-color: #E2E8F0 !important;
+    }
+    button {
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .ed-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+    .ed-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 6px 16px rgba(23, 37, 84, 0.06);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .card-flipped { transform: rotateY(180deg); }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeSlideUp 0.22s ease-out both; }
+
+    /* Dark Mode Theme */
+    body.dark-mode, html.dark-mode { background-color: #0B1120 !important; color: #F8FAFC !important; }
+    body.dark-mode .bg-ivory, body.dark-mode .bg-ivory\/95, body.dark-mode .bg-ivory\/70, body.dark-mode .bg-ivory\/60, body.dark-mode .bg-ivory\/50 { background-color: #111827 !important; color: #F8FAFC !important; }
+    body.dark-mode .bg-white, body.dark-mode .bg-white\/95, body.dark-mode .ed-card { background-color: #1E293B !important; color: #F8FAFC !important; border-color: #334155 !important; }
+    body.dark-mode .bg-parchment, body.dark-mode .bg-parchment\/60 { background-color: #1E293B !important; color: #E2E8F0 !important; }
+    body.dark-mode .text-indigoDeep, body.dark-mode .text-\[\#172554\], body.dark-mode .text-\[\#0F172A\] { color: #F8FAFC !important; }
+    body.dark-mode .text-[#475569], body.dark-mode .text-[#64748B], body.dark-mode .text-[#0F172A], body.dark-mode .text-slate-500, body.dark-mode .text-slate-600 { color: #94A3B8 !important; }
+    body.dark-mode .border-[#E2E8F0], body.dark-mode .border-slate-200, body.dark-mode .border-\[\#E2E8F0\], body.dark-mode .divide-[#E2E8F0] > * + * { border-color: #334155 !important; }
+    body.dark-mode input, body.dark-mode select { background-color: #0F172A !important; color: #F8FAFC !important; border-color: #334155 !important; }
+    body.dark-mode .hover\:bg-parchment:hover, body.dark-mode .hover\:bg-ivory\/60:hover { background-color: #334155 !important; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-crimson/15 selection:text-crimson pb-20 lg:pb-10">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-5 right-5 z-[95] hidden max-w-xs px-4 py-3 rounded-xl shadow-xl border text-sm font-semibold flex items-center gap-2.5 animate-in"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1. CLEAN PROFESSIONAL LOGIN SCREEN (INSTAGRAM-STYLE @USER)-->
+  <!-- ========================================================= -->
+  <div id="entry-gate" class="hidden fixed inset-0 z-[70] bg-indigoDeep/35 backdrop-blur-md overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-[#E2E8F0] p-6 sm:p-8 space-y-5 animate-in">
+
+      <!-- Clean Compact Brand Header -->
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-[#172554] text-white flex items-center justify-center shadow-md">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="font-sans tracking-tight font-bold text-2xl text-indigoDeep tracking-tight">HablaFlow</div>
+          <h2 id="gate-heading" class="text-xs font-semibold text-[#64748B] mt-0.5">Create your student account</h2>
+        </div>
+      </div>
+
+      <!-- Student Auth Form (Instagram-style @username + Password) -->
+      <form id="gate-student-form" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-parchment p-1 rounded-xl border border-[#E2E8F0] text-xs font-bold">
+          <button id="gate-st-signup-tab" type="button" class="py-2 rounded-lg bg-white text-crimson shadow-sm transition-all">Create Account</button>
+          <button id="gate-st-signin-tab" type="button" class="py-2 rounded-lg text-[#475569] hover:text-indigoDeep transition-all">Sign In</button>
+        </div>
+
+        <div class="space-y-1">
+          <label for="gate-student-username" class="block text-xs font-bold text-indigoDeep">Username</label>
+          <div class="relative">
+            <span class="text-[#64748B] font-bold text-sm absolute left-3.5 top-1/2 -translate-y-1/2">@</span>
+            <input id="gate-student-username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="kartik_07" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white transition-colors" />
+          </div>
+          <p id="gate-username-hint" class="text-[11px] text-[#64748B]">Letters, numbers, underscores or dots (no spaces).</p>
+        </div>
+
+        <div class="space-y-1">
+          <label for="gate-student-pass" class="block text-xs font-bold text-indigoDeep">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="gate-student-pass" type="password" required minlength="4" placeholder="Enter your password" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white transition-colors" />
+            <button type="button" data-toggle-pw="gate-student-pass" class="pw-eye-btn absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-indigoDeep">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="gate-student-error" class="hidden text-xs text-[#DC2626] font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <button id="gate-student-submit" type="submit" class="w-full py-3 rounded-xl bg-indigoDeep hover:bg-indigoDeep/90 text-white text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2">
+          <span>Create Account &amp; Continue</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+        <p id="gate-sub" class="text-[11px] text-center text-[#64748B]">Sign in once — stays logged in automatically.</p>
+      </form>
+
+      <!-- Admin Auth Form -->
+      <form id="gate-admin-form" class="hidden space-y-4">
+        <div class="space-y-1">
+          <label for="gate-admin-pass" class="block text-xs font-bold text-indigoDeep">Admin Password</label>
+          <div class="relative">
+            <i data-lucide="key-round" class="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="gate-admin-pass" type="password" autocomplete="current-password" required placeholder="Enter admin password" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white transition-colors" />
+            <button type="button" data-toggle-pw="gate-admin-pass" class="pw-eye-btn absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-indigoDeep">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="gate-admin-error" class="hidden text-xs text-[#DC2626] font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">Incorrect admin password.</p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Unlock Admin Dashboard</span>
+        </button>
+      </form>
+
+      <!-- Subtle Role Switch Footer -->
+      <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+        <span id="gate-switch-hint" class="text-[#64748B]">Administrator?</span>
+        <button id="gate-tab-admin" type="button" class="font-bold text-crimson hover:underline">Admin Sign In →</button>
+        <button id="gate-tab-student" type="button" class="hidden font-bold text-indigoDeep hover:underline">← Back to Student Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. BUILT-IN PDF READER MODAL (OPENS SAVED PDF DIRECTLY)   -->
+  <!-- ========================================================= -->
+  <div id="pdf-reader-modal" class="hidden fixed inset-0 z-[85] bg-indigoDeep/95 backdrop-blur-sm flex flex-col">
+    <div class="bg-indigoDeep text-white border-b border-white/10 px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-8 h-8 rounded-lg bg-crimson text-white flex items-center justify-center shrink-0">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div id="pdf-reader-title" class="font-sans tracking-tight font-bold text-sm sm:text-base truncate">Document.pdf</div>
+          <div id="pdf-reader-meta" class="text-[11px] text-stone-300">Loading PDF...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="pdf-zoom-out" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">−</button>
+        <span id="pdf-zoom-label" class="text-[11px] font-mono text-gold-light min-w-[38px] text-center">100%</span>
+        <button id="pdf-zoom-in" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">+</button>
+        <button id="pdf-open-tab" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Tab</span>
+        </button>
+        <button id="pdf-reader-close" type="button" class="px-3 py-1.5 rounded-lg bg-crimson hover:bg-crimson-dark text-white text-xs font-bold inline-flex items-center gap-1">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i> Close
+        </button>
+      </div>
+    </div>
+
+    <div id="pdf-reader-stage" class="flex-1 overflow-auto bg-stone-900/95 flex flex-col items-center p-3 sm:p-6">
+      <div id="pdf-reader-loading" class="text-stone-300 text-sm py-12 flex items-center gap-2">
+        <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-gold-light"></i> Opening PDF...
+      </div>
+      <canvas id="pdf-reader-canvas" class="hidden shadow-2xl rounded-lg bg-white max-w-full"></canvas>
+      <iframe id="pdf-reader-iframe" class="hidden w-full h-full min-h-[70vh] rounded-lg bg-white border-0" allow="autoplay"></iframe>
+    </div>
+
+    <div id="pdf-reader-footer" class="bg-indigoDeep text-white border-t border-white/10 px-3 sm:px-5 py-2.5 flex items-center justify-center gap-2 sm:gap-3 shrink-0">
+      <button id="pdf-prev-page" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+      </button>
+      <div class="flex items-center gap-1.5 text-xs">
+        <span class="text-stone-300">Page</span>
+        <input id="pdf-page-input" type="number" min="1" value="1" class="w-14 px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-center text-white text-xs font-bold focus:outline-none focus:border-gold-light" />
+        <span id="pdf-page-total" class="text-stone-300">/ 1</span>
+      </div>
+      <button id="pdf-next-page" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40">
+        Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. AI CHAPTER EXAM / QUIZ MODAL                           -->
+  <!-- ========================================================= -->
+  <div id="ai-chapter-quiz-modal" class="hidden fixed inset-0 z-[80] bg-indigoDeep/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-ivory rounded-3xl shadow-2xl border border-gold/30 p-5 sm:p-7 space-y-4 my-auto animate-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-crimson-light text-crimson text-[10px] font-bold uppercase tracking-wider">Groq AI Examen Autocorregible</span>
+          <h3 id="acq-title" class="font-sans tracking-tight text-xl sm:text-2xl font-bold text-indigoDeep mt-1">Chapter Quiz</h3>
+          <p id="acq-subtitle" class="text-xs text-[#64748B]">Auto-generated interactive quiz</p>
+        </div>
+        <button id="acq-close" type="button" class="p-2 rounded-xl bg-white border border-[#E2E8F0] text-[#475569] hover:bg-parchment">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="acq-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. TOP HEADER (NO "DEVICE" BUTTON NEAR MENU)              -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-[#E2E8F0]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-[#172554] text-white flex items-center justify-center shadow-sm group-hover:bg-[#1E3A8A] transition-colors shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-sans tracking-tight font-bold text-base sm:text-lg text-indigoDeep tracking-tight">HablaFlow</div>
+          <div class="text-[11px] font-medium text-[#64748B] hidden sm:block">Spanish Learning Platform</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="hamburger-btn" type="button" class="p-2 rounded-xl border border-[#E2E8F0] bg-white text-indigoDeep hover:bg-parchment shadow-sm shrink-0" aria-label="Open menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 5. 3-LINE MENU DRAWER (NO LOGIN FORM — ADMIN USERS + NAV) -->
+  <!-- ========================================================= -->
+  <div id="menu-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-indigoDeep/50 backdrop-blur-sm flex justify-end">
+    <aside class="w-full max-w-xs sm:max-w-sm bg-ivory h-full shadow-2xl flex flex-col overflow-y-auto animate-in">
+      <!-- Top Close Row -->
+      <div class="px-4 pt-4 pb-2 flex items-center justify-between">
+        <span class="font-sans tracking-tight font-bold text-base text-indigoDeep">Menu</span>
+        <button id="drawer-close-btn" type="button" class="p-1.5 rounded-full bg-white border border-[#E2E8F0] text-[#64748B] hover:bg-parchment">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-4 pb-8 space-y-4 flex-1">
+        <!-- 1. TOP PROFILE CARD (CANVA STYLE) -->
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3.5 flex items-center gap-3">
+          <div id="drawer-profile-avatar" class="w-11 h-11 rounded-full bg-crimson text-white font-bold text-lg flex items-center justify-center shrink-0">S</div>
+          <div class="min-w-0 flex-1">
+            <div id="drawer-profile-name" class="font-bold text-sm text-indigoDeep truncate">Student</div>
+            <div id="drawer-profile-email" class="text-xs text-[#64748B] truncate">student@hablaflow</div>
+          </div>
+          <span id="drawer-profile-role" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase shrink-0">STUDENT</span>
+        </div>
+
+        <!-- 2. GROUPED NAVIGATION CARD (CANVA STYLE) -->
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm divide-y divide-[#E2E8F0] overflow-hidden">
+          <button data-goto="home" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="home" class="w-4 h-4 text-crimson"></i> Home</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="library" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="folder-open" class="w-4 h-4 text-crimson"></i> Library</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="gramatica" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="pen-tool" class="w-4 h-4 text-crimson"></i> Gramática</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="quiz" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="flame" class="w-4 h-4 text-crimson"></i> Quiz &amp; Flashcards</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="folder:aula" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="library" class="w-4 h-4 text-crimson"></i> Aula Internacional</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="folder:vocab" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="book-open" class="w-4 h-4 text-crimson"></i> Vocabulario</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="folder:dictionary" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="book-a" class="w-4 h-4 text-crimson"></i> Dictionary</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+          <button data-goto="folder:otros" class="drawer-nav-btn w-full px-4 py-3.5 text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="book-marked" class="w-4 h-4 text-crimson"></i> Otros (Books &amp; Stories)</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+          </button>
+        </div>
+
+        <!-- 3. BOTTOM SETTINGS, ADMIN PANEL (ADMIN-ONLY) & LOG OUT -->
+        <div class="space-y-1 pt-1">
+          <!-- Admin-Only Dedicated Tab -->
+          <button id="drawer-users-btn" data-goto="users" class="hidden drawer-nav-btn w-full px-3 py-3 rounded-xl text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="shield-check" class="w-4 h-4 text-gold"></i> Admin Panel</span>
+            <span class="flex items-center gap-1.5">
+              <span id="drawer-users-count" class="px-2 py-0.5 rounded-full bg-gold-light text-indigoDeep text-[10px] font-bold">0</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#64748B]"></i>
+            </span>
+          </button>
+
+          <!-- Settings (Expandable with Dark Mode) -->
+          <button id="drawer-settings-toggle" type="button" class="w-full px-3 py-3 rounded-xl text-left flex items-center justify-between hover:bg-parchment transition-colors">
+            <span class="flex items-center gap-3 text-sm font-semibold text-indigoDeep"><i data-lucide="settings" class="w-4 h-4 text-[#475569]"></i> Settings</span>
+            <i data-lucide="chevron-right" id="drawer-settings-chevron" class="w-4 h-4 text-[#64748B] transition-transform"></i>
+          </button>
+          <div id="drawer-settings-panel" class="hidden px-3 py-2.5 ml-4 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-between gap-3">
+            <span class="flex items-center gap-2 text-xs font-bold text-indigoDeep"><i data-lucide="moon" class="w-4 h-4 text-crimson"></i> Dark Mode</span>
+            <button id="dark-mode-toggle" type="button" class="w-11 h-6 rounded-full bg-stone-300 relative transition-colors flex items-center px-0.5">
+              <span id="dark-mode-knob" class="w-5 h-5 rounded-full bg-white shadow transform transition-transform"></span>
+            </button>
+          </div>
+
+          <!-- Log out -->
+          <button id="drawer-logout-btn" type="button" class="w-full px-3 py-3 rounded-xl text-left flex items-center gap-3 text-sm font-semibold text-indigoDeep hover:bg-parchment transition-colors">
+            <i data-lucide="log-out" class="w-4 h-4 text-crimson"></i> Log out
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                    -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-5">
+
+    <!-- ======================================================= -->
+    <!-- HOME VIEW: 3 RECTANGULAR COLUMNS IN ONE ROW ABOVE SEARCH -->
+    <!-- ======================================================= -->
+    <div id="view-home" class="space-y-3.5 animate-in">
+
+      <!-- 1. THREE SLIM RECTANGULAR EDTECH CARDS IN A SINGLE TOP ROW -->
+      <section class="grid grid-cols-3 gap-2 sm:gap-3.5 max-w-3xl mx-auto">
+        <button id="home-col-library" type="button" class="ed-card group rounded-xl px-2 py-2.5 sm:px-4 sm:py-3.5 hover:border-[#0F766E] transition-all flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden">
+          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center shrink-0">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          </span>
+          <span class="font-bold text-[11px] sm:text-sm text-[#172554] group-hover:text-[#0F766E] tracking-tight truncate">Library</span>
+        </button>
+
+        <button id="home-col-quiz" type="button" class="ed-card group rounded-xl px-2 py-2.5 sm:px-4 sm:py-3.5 hover:border-[#0F766E] transition-all flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden">
+          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+            <i data-lucide="flame" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          </span>
+          <span class="font-bold text-[11px] sm:text-sm text-[#172554] group-hover:text-[#0F766E] tracking-tight truncate">Quiz</span>
+        </button>
+
+        <button id="home-col-gramatica" type="button" class="ed-card group rounded-xl px-2 py-2.5 sm:px-4 sm:py-3.5 hover:border-[#0F766E] transition-all flex items-center justify-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden">
+          <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#DBEAFE] text-[#1E3A8A] flex items-center justify-center shrink-0">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          </span>
+          <span class="font-bold text-[11px] sm:text-sm text-[#172554] group-hover:text-[#0F766E] tracking-tight truncate">Gramática</span>
+        </button>
+      </section>
+
+      <!-- 2. SLIM RECTANGULAR GROQ AI SEARCH BAR RIGHT BELOW -->
+      <section class="max-w-3xl mx-auto space-y-3">
+        <form class="ai-search-form bg-white rounded-xl border border-[#E2E8F0] shadow-sm p-1.5 flex items-center gap-1.5 focus-within:border-[#0F766E] transition-colors" data-scope="home">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" class="ai-search-input w-full pl-9 pr-3 py-2 rounded-lg bg-transparent text-xs sm:text-sm text-indigoDeep placeholder:text-[#64748B] focus:outline-none" placeholder="Ask Groq AI anything or search uploaded files..." />
+          </div>
+          <button type="submit" class="px-3.5 sm:px-4 py-2 rounded-lg bg-[#172554] hover:bg-[#1E3A8A] text-white text-xs font-bold shadow-sm shrink-0 flex items-center gap-1.5 transition-colors">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Ask AI</span>
+          </button>
+        </form>
+        <div id="ai-results-home" class="hidden rounded-2xl bg-white border border-zinc-200 shadow-sm p-4 space-y-3 animate-in"></div>
+      </section>
+
+      <!-- Admin Quick Users Banner (Visible ONLY to Admin) -->
+      <section id="home-admin-users-banner" class="hidden max-w-3xl mx-auto bg-white rounded-2xl border border-gold/40 shadow-sm p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gold-light text-indigoDeep flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-indigoDeep">Logged-in Users Activity</div>
+            <div id="home-admin-users-summary" class="text-xs text-[#64748B]">0 users recorded</div>
+          </div>
+        </div>
+        <button id="home-open-users-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigoDeep text-white text-xs font-bold shrink-0">View Users →</button>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- LIBRARY HUB VIEW (WITH AI SEARCH BAR + 5 COLUMNS)       -->
+    <!-- ======================================================= -->
+    <div id="view-library" class="hidden space-y-5 animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <button data-back="home" class="back-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i> Back to Home
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Library</span>
+      </div>
+
+      <!-- AI-POWERED SEARCH BAR IN LIBRARY -->
+      <section class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3.5 sm:p-4 space-y-2.5">
+        <form class="ai-search-form flex items-center gap-2" data-scope="library">
+          <div class="relative flex-1">
+            <i data-lucide="sparkles" class="w-4 h-4 text-crimson absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" class="ai-search-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white" placeholder="AI Search across Aula, Gramática, Vocabulario, Dictionary & Otros..." />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#172554] hover:bg-[#1E3A8A] text-white text-xs font-bold shrink-0">Ask AI</button>
+        </form>
+        <div id="ai-results-library" class="hidden rounded-2xl bg-ivory border border-[#E2E8F0] p-4 space-y-3 animate-in"></div>
+      </section>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button data-goto="folder:aula" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-crimson-light text-crimson flex items-center justify-center "><i data-lucide="library" class="w-5 h-5"></i></div>
+            <span id="lib-count-aula" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">6 Books</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-xl font-bold text-indigoDeep ">Aula Internacional</h3>
+            <p class="text-xs text-[#64748B] mt-1">Aula 1–6 chapters with Español/Inglés PDFs, Audios, Vídeos &amp; Examen Autocorregible.</p>
+          </div>
+        </button>
+
+        <button data-goto="gramatica" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-gold-light text-indigoDeep flex items-center justify-center "><i data-lucide="pen-tool" class="w-5 h-5"></i></div>
+            <span id="lib-count-gramatica" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">6 Sections</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-xl font-bold text-indigoDeep ">Gramática</h3>
+            <p class="text-xs text-[#64748B] mt-1">Tiempos Verbales (all tenses), Conectores, Marcadores Temporales, Grammar Rules, Verbs &amp; Otros.</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:vocab" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-parchment text-indigoDeep flex items-center justify-center "><i data-lucide="book-open" class="w-5 h-5"></i></div>
+            <span id="lib-count-vocab" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-xl font-bold text-indigoDeep ">Vocabulario</h3>
+            <p class="text-xs text-[#64748B] mt-1">Vocabulary PDFs &amp; custom word cards with Download + Open PDF.</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:dictionary" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-crimson-light text-crimson flex items-center justify-center "><i data-lucide="book-a" class="w-5 h-5"></i></div>
+            <span id="lib-count-dictionary" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-xl font-bold text-indigoDeep ">Dictionary</h3>
+            <p class="text-xs text-[#64748B] mt-1">Upload Spanish dictionaries (PDFs) with instant Download &amp; Open Reader.</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:otros" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-indigoDeep/10 text-indigoDeep flex items-center justify-center "><i data-lucide="book-marked" class="w-5 h-5"></i></div>
+            <span id="lib-count-otros" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-xl font-bold text-indigoDeep ">Otros</h3>
+            <p class="text-xs text-[#64748B] mt-1">Spanish books, short stories, reading guides &amp; extra study files.</p>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- GRAMÁTICA HUB VIEW (6 SUB-COLUMNS)                      -->
+    <!-- ======================================================= -->
+    <div id="view-gramatica" class="hidden space-y-5 animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <button data-back="library" class="back-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i> Back to Library
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Gramática</span>
+      </div>
+
+      <!-- AI Search Bar inside Gramática -->
+      <section class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3.5 sm:p-4 space-y-2.5">
+        <form class="ai-search-form flex items-center gap-2" data-scope="gramatica">
+          <div class="relative flex-1">
+            <i data-lucide="sparkles" class="w-4 h-4 text-crimson absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" class="ai-search-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white" placeholder="Ask Groq AI about tenses, conectores, marcadores temporales, verbs..." />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#172554] hover:bg-[#1E3A8A] text-white text-xs font-bold shrink-0">Ask AI</button>
+        </form>
+        <div id="ai-results-gramatica" class="hidden rounded-2xl bg-ivory border border-[#E2E8F0] p-4 space-y-3 animate-in"></div>
+      </section>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button data-goto="folder:tiempos" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-xl bg-crimson-light text-crimson flex items-center justify-center "><i data-lucide="clock" class="w-5 h-5"></i></div>
+            <span id="gram-count-tiempos" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">11 Tenses</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-lg font-bold text-indigoDeep ">Tiempos Verbales</h3>
+            <p class="text-xs text-[#64748B] mt-1">All Spanish tenses organized individually (Presente, Indefinido, Imperfecto, Subjuntivo...).</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:conectores" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-xl bg-gold-light text-indigoDeep flex items-center justify-center "><i data-lucide="link-2" class="w-5 h-5"></i></div>
+            <span id="gram-count-conectores" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-lg font-bold text-indigoDeep ">Conectores</h3>
+            <p class="text-xs text-[#64748B] mt-1">Discourse connectors (sin embargo, además, por lo tanto, aunque...).</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:marcadores" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-xl bg-parchment text-indigoDeep flex items-center justify-center "><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
+            <span id="gram-count-marcadores" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-lg font-bold text-indigoDeep ">Marcadores Temporales</h3>
+            <p class="text-xs text-[#64748B] mt-1">Time markers &amp; expressions (ayer, siempre, ya, todavía, desde hace...).</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:rules" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-xl bg-indigoDeep/10 text-indigoDeep flex items-center justify-center "><i data-lucide="scroll-text" class="w-5 h-5"></i></div>
+            <span id="gram-count-rules" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-lg font-bold text-indigoDeep ">Grammar Rules</h3>
+            <p class="text-xs text-[#64748B] mt-1">Core Spanish grammar rules, por/para, ser/estar, pronouns &amp; notes.</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:verbs" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-xl bg-crimson-light text-crimson flex items-center justify-center "><i data-lucide="zap" class="w-5 h-5"></i></div>
+            <span id="gram-count-verbs" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-lg font-bold text-indigoDeep ">Verbs</h3>
+            <p class="text-xs text-[#64748B] mt-1">Regular, irregular, reflexive verb lists &amp; conjugation PDFs.</p>
+          </div>
+        </button>
+
+        <button data-goto="folder:gram_otros" class="drawer-nav-btn group text-left ed-card rounded-xl shadow-sm hover:shadow-md p-5 transition-all flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between">
+            <div class="w-10 h-10 rounded-xl bg-parchment text-indigoDeep flex items-center justify-center "><i data-lucide="folder-plus" class="w-5 h-5"></i></div>
+            <span id="gram-count-gram_otros" class="px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#0F766E] text-[11px] font-bold border border-[#E2E8F0]">0 items</span>
+          </div>
+          <div>
+            <h3 class="font-sans tracking-tight text-lg font-bold text-indigoDeep ">Otros</h3>
+            <p class="text-xs text-[#64748B] mt-1">Additional grammar worksheets, cheat sheets &amp; reference PDFs.</p>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- FOLDER DETAIL VIEW (AULA / TIEMPOS / GENERIC FOLDERS)   -->
+    <!-- ======================================================= -->
+    <div id="view-folder" class="hidden space-y-5 animate-in">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="folder-back-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i> <span id="folder-back-label">Back to Library</span>
+        </button>
+        <div class="inline-flex rounded-xl bg-parchment p-1 border border-[#E2E8F0]">
+          <button id="folder-tab-materials" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-crimson shadow-sm">Materials</button>
+          <button id="folder-tab-quiz" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#475569]">Built-in Quiz</button>
+        </div>
+      </div>
+
+      <!-- AI-Powered Search Bar inside Folder -->
+      <section class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3.5 space-y-2.5">
+        <form class="ai-search-form flex items-center gap-2" data-scope="folder">
+          <div class="relative flex-1">
+            <i data-lucide="sparkles" class="w-4 h-4 text-crimson absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" class="ai-search-input w-full pl-10 pr-4 py-2 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white" placeholder="Ask Groq AI or search uploaded files..." />
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#172554] hover:bg-[#1E3A8A] text-white text-xs font-bold shrink-0">Ask AI</button>
+        </form>
+        <div id="ai-results-folder" class="hidden rounded-2xl bg-ivory border border-[#E2E8F0] p-4 space-y-3 animate-in"></div>
+      </section>
+
+      <div id="folder-content" class="space-y-5"></div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- QUIZ & FLASHCARDS VIEW (WITH AI SEARCH + DIFFERENT SETS)-->
+    <!-- ======================================================= -->
+    <div id="view-quiz" class="hidden space-y-5 animate-in">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button data-back="home" class="back-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i> Back to Home
+        </button>
+        <div class="inline-flex rounded-xl bg-parchment p-1 border border-[#E2E8F0]">
+          <button id="quiz-subtab-quiz" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-crimson shadow-sm">AI Quiz Studio</button>
+          <button id="quiz-subtab-fc" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#475569]">Flashcards</button>
+        </div>
+      </div>
+
+      <!-- AI-POWERED SEARCH BAR AT TOP OF QUIZ -->
+      <section class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3.5 sm:p-4 space-y-2.5">
+        <form class="ai-search-form flex items-center gap-2" data-scope="quiz">
+          <div class="relative flex-1">
+            <i data-lucide="sparkles" class="w-4 h-4 text-crimson absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" class="ai-search-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-ivory/70 text-sm focus:outline-none focus:border-crimson focus:bg-white" placeholder="Ask Groq AI any Spanish doubt before practicing..." />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#172554] hover:bg-[#1E3A8A] text-white text-xs font-bold shrink-0">Ask AI</button>
+        </form>
+        <div id="ai-results-quiz" class="hidden rounded-2xl bg-ivory border border-[#E2E8F0] p-4 space-y-3 animate-in"></div>
+      </section>
+
+      <!-- SUB-VIEW A: AI QUIZ STUDIO (PRACTICE ANYTHING, NEW SET EVERY TIME) -->
+      <section id="quiz-studio-panel" class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">Practice Anything — Groq AI Quiz</h2>
+            <p class="text-xs text-[#64748B]">Type any Spanish topic, chapter, tense, or pick a Library source. Generates a fresh, different set every time.</p>
+          </div>
+          <span id="qz-set-badge" class="px-3 py-1 rounded-full bg-gold-light text-indigoDeep text-xs font-bold self-start">Set #1</span>
+        </div>
+
+        <form id="qz-builder-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-parchment/60 p-3.5 rounded-2xl border border-[#E2E8F0]">
+          <div class="sm:col-span-5">
+            <label for="qz-topic-input" class="block text-[11px] font-bold text-indigoDeep mb-1">Any Topic / Chapter (Optional)</label>
+            <input id="qz-topic-input" type="text" placeholder="e.g. Pretérito Indefinido, Aula 3 Unidad 5, Conectores..." class="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs focus:outline-none focus:border-crimson" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="qz-source-select" class="block text-[11px] font-bold text-indigoDeep mb-1">Source Scope</label>
+            <select id="qz-source-select" class="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold">
+              <option value="all">Full Syllabus (Random)</option>
+              <option value="aula">Aula Internacional</option>
+              <option value="tiempos">Tiempos Verbales</option>
+              <option value="conectores">Conectores</option>
+              <option value="marcadores">Marcadores Temporales</option>
+              <option value="rules">Grammar Rules</option>
+              <option value="verbs">Verbs</option>
+              <option value="vocab">Vocabulario</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qz-level-select" class="block text-[11px] font-bold text-indigoDeep mb-1">Level</label>
+            <select id="qz-level-select" class="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold">
+              <option value="Mixed">Mixed</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="qz-count-select" class="block text-[11px] font-bold text-indigoDeep mb-1">Questions</label>
+            <select id="qz-count-select" class="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold">
+              <option value="5">5 Qs</option>
+              <option value="8" selected>8 Qs</option>
+              <option value="10">10 Qs</option>
+              <option value="12">12 Qs</option>
+            </select>
+          </div>
+          <div class="sm:col-span-12 flex flex-wrap gap-2 pt-1">
+            <button type="submit" id="qz-generate-btn" class="px-4 py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Generate AI Quiz (New Set)
+            </button>
+            <button type="button" id="qz-random-btn" class="px-4 py-2.5 rounded-xl bg-indigoDeep hover:bg-indigoDeep/90 text-gold-light text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="shuffle" class="w-4 h-4"></i> Random Mix
+            </button>
+            <button type="button" id="qz-reset-btn" class="px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep inline-flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Score
+            </button>
+          </div>
+        </form>
+
+        <div id="qz-stage" class="space-y-4"></div>
+      </section>
+
+      <!-- SUB-VIEW B: FLASHCARDS PRACTICE -->
+      <section id="quiz-flashcards-panel" class="hidden bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">Flashcards Practice</h2>
+            <p class="text-xs text-[#64748B]">Practice custom cards from your Library or generate fresh Groq AI flashcards on any topic.</p>
+          </div>
+          <button id="fc-ai-gen-btn" type="button" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Generate AI Cards
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="fc-topic-input" type="text" placeholder="Topic for AI flashcards (e.g. Travel verbs, B1 conectores)..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs focus:outline-none focus:border-crimson" />
+          <select id="fc-deck-select" class="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold">
+            <option value="all">All Decks</option>
+            <option value="vocab">Vocabulario</option>
+            <option value="verbs">Verbs</option>
+            <option value="tiempos">Tiempos Verbales</option>
+            <option value="conectores">Conectores</option>
+            <option value="marcadores">Marcadores Temporales</option>
+            <option value="rules">Grammar Rules</option>
+            <option value="ai">AI Generated</option>
+          </select>
+        </div>
+
+        <div id="fc-stage" class="space-y-4"></div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- DEDICATED ADMIN PANEL (USERS + REMOVE + ADMIN TOOLS)    -->
+    <!-- ======================================================= -->
+    <div id="view-users" class="hidden space-y-5 animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <button data-back="home" class="back-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i> Back to Home
+        </button>
+        <button id="users-refresh-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigoDeep text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Users
+        </button>
+      </div>
+
+      <!-- Logged-in Users with Device, Time & Remove Button -->
+      <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">Admin Panel — Logged-in Users</h2>
+            <p class="text-xs text-[#64748B]">View every student&apos;s name, email, device, and login time — remove any user anytime.</p>
+          </div>
+          <span id="users-total-pill" class="px-3 py-1 rounded-full bg-gold-light text-indigoDeep text-xs font-bold">0 Users</span>
+        </div>
+        <div id="users-list-box" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Admin-Only Groq AI & Cloud Sync Shortcuts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form id="drawer-ai-form" class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigoDeep flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-crimson"></i> Groq AI Engine</span>
+            <span id="drawer-ai-status" class="text-[11px] font-bold text-[#15803D]">Smart Built-in</span>
+          </div>
+          <input id="drawer-ai-key" type="password" placeholder="Optional Groq (gsk_...) key" class="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs focus:outline-none focus:border-crimson" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigoDeep text-white text-xs font-bold">Save AI Key</button>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigoDeep flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4 text-[#15803D]"></i> Cloud Sync &amp; Backup</div>
+            <p class="text-xs text-[#64748B] mt-1">Manage Firebase Realtime Database sync and JSON backups (Admin only).</p>
+          </div>
+          <button id="admin-open-sync-btn" type="button" class="self-start px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold">Open Sync &amp; Backup →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- CLOUD SYNC & BACKUP VIEW                                -->
+    <!-- ======================================================= -->
+    <div id="view-sync" class="hidden space-y-5 animate-in">
+      <button data-back="home" class="back-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-parchment text-xs font-bold text-indigoDeep">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-crimson"></i> Back to Home
+      </button>
+
+      <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">Live Multi-Device Cloud Sync</h2>
+          <p class="text-xs sm:text-sm text-[#475569] mt-1">Connect a free Firebase Realtime Database URL so every PDF, audio, video, quiz, and logged-in user syncs automatically across all devices.</p>
+        </div>
+
+        <form id="cloud-sync-form" class="space-y-3 bg-parchment/60 p-4 rounded-2xl border border-[#E2E8F0]">
+          <div>
+            <label for="cs-db-url" class="block text-xs font-bold text-indigoDeep mb-1">Firebase Realtime Database URL</label>
+            <input id="cs-db-url" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:border-crimson" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold">Connect &amp; Sync</button>
+            <button type="button" id="cs-pull-btn" class="px-4 py-2.5 rounded-xl bg-indigoDeep text-white text-xs font-bold">Pull Latest Now</button>
+          </div>
+          <p id="cs-status-msg" class="text-xs text-[#475569] font-medium"></p>
+        </form>
+
+        <div class="pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-2">
+          <button id="backup-export-btn" type="button" class="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-indigoDeep text-xs font-bold text-indigoDeep">Export Backup (.json)</button>
+          <label class="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-indigoDeep text-xs font-bold text-indigoDeep cursor-pointer">
+            Import Backup (.json)
+            <input id="backup-import-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Bottom Quick Bar: Home | Library | Quiz | Account -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] shadow-lg px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around">
+    <button data-mob="home" class="mob-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold text-crimson">
+      <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+    </button>
+    <button data-mob="library" class="mob-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold text-[#64748B]">
+      <i data-lucide="folder-open" class="w-5 h-5"></i><span>Library</span>
+    </button>
+    <button data-mob="quiz" class="mob-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold text-[#64748B]">
+      <i data-lucide="flame" class="w-5 h-5"></i><span>Quiz</span>
+    </button>
+    <button data-mob="account" class="mob-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold text-[#64748B]">
+      <i data-lucide="user-circle" class="w-5 h-5"></i><span>Account</span>
+    </button>
+  </nav>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const DEFAULT_CLOUD_DB_URL = "https://hablaflow-9780-default-rtdb.firebaseio.com";
+    const ADMIN_PASSWORD = "132354";
+    const IDB_NAME = "HablaFlowDeviceDB_v6";
+    const IDB_STORE = "app_state";
+    const STORAGE_KEY = "hablaflow_v6_state";
+    const SESSION_KEY = "hablaflow_v6_session";
+
+    const DEFAULT_AULA_BOOKS = [
+      { id: "aula-1", title: "Aula 1", level: "A1", units: [] },
+      { id: "aula-2", title: "Aula 2", level: "A2", units: [] },
+      { id: "aula-3", title: "Aula 3", level: "B1", units: [] },
+      { id: "aula-4", title: "Aula 4", level: "B1+", units: [] },
+      { id: "aula-5", title: "Aula 5", level: "B2.1", units: [] },
+      { id: "aula-6", title: "Aula 6", level: "B2.2", units: [] }
+    ];
+
+    const DEFAULT_TENSES = [
+      { id: "t_presente", name: "Presente de Indicativo", desc: "Habits, facts & current actions", items: [] },
+      { id: "t_indefinido", name: "Pretérito Indefinido", desc: "Completed past actions", items: [] },
+      { id: "t_imperfecto", name: "Pretérito Imperfecto", desc: "Past habits, descriptions & ongoing actions", items: [] },
+      { id: "t_perfecto", name: "Pretérito Perfecto Compuesto", desc: "Recent past linked to present (he hablado)", items: [] },
+      { id: "t_pluscuam", name: "Pretérito Pluscuamperfecto", desc: "Past before another past action (había hablado)", items: [] },
+      { id: "t_futuro", name: "Futuro Simple", desc: "Future predictions & plans", items: [] },
+      { id: "t_condicional", name: "Condicional Simple", desc: "Polite requests & hypotheticals", items: [] },
+      { id: "t_subj_pres", name: "Presente de Subjuntivo", desc: "Wishes, doubts, emotions & recommendations", items: [] },
+      { id: "t_subj_imp", name: "Imperfecto de Subjuntivo", desc: "Hypothetical clauses (si tuviera...)", items: [] },
+      { id: "t_imperativo", name: "Imperativo", desc: "Commands & instructions (afirmativo y negativo)", items: [] },
+      { id: "t_perifrasis", name: "Perífrasis Verbales", desc: "ir a + inf., estar + gerundio, acabar de...", items: [] }
+    ];
+
+    const AI_SPANISH_KB = [
+      { keys: ["por", "para"], title: "Por vs. Para", summary: "Use POR for cause/reason, duration, exchange, or movement through (Gracias por todo; caminé por el parque). Use PARA for purpose/goal, recipient, deadline, or destination (Estudio para aprender; es para ti; para mañana)." },
+      { keys: ["ser", "estar"], title: "Ser vs. Estar", summary: "Use SER for identity, origin, profession, time, and permanent traits (Soy estudiante; son las tres). Use ESTAR for location, temporary feelings/states, and progressive actions (Estoy en Madrid; estoy estudiando)." },
+      { keys: ["indefinido", "imperfecto"], title: "Pretérito Indefinido vs. Imperfecto", summary: "Use INDEFINIDO for completed single events with clear endpoints (Ayer comí paella). Use IMPERFECTO for past habits, age, weather, and background descriptions (De niño jugaba todos los días)." },
+      { keys: ["subjuntivo", "subjunctive"], title: "Presente de Subjuntivo", summary: "Triggered by WEIRDO (wishes, emotions, impersonal expressions, recommendations, doubt, ojalá). Swap endings: -AR verbs take -e/-es/-e/-emos/-en; -ER/-IR verbs take -a/-as/-a/-amos/-an." },
+      { keys: ["conector", "conectores"], title: "Conectores (B1–B2)", summary: "Addition: además, asimismo. Contrast: sin embargo, no obstante, aunque. Cause/Result: ya que, puesto que, por lo tanto, así que. Sequencing: en primer lugar, finalmente." },
+      { keys: ["marcadores", "temporales"], title: "Marcadores Temporales", summary: "Indefinido: ayer, anoche, el año pasado, en 2020. Imperfecto: siempre, antes, todos los días, mientras. Perfecto: hoy, esta semana, ya, todavía no, alguna vez." }
+    ];
+
+    const FALLBACK_QUIZ_POOL = [
+      { tag: "Gramática · Por vs Para", prompt: "Estudio español ___ viajar por Latinoamérica.", answer: "para", options: ["para", "por", "en", "con"] },
+      { tag: "Gramática · Ser vs Estar", prompt: "La biblioteca ___ cerca de la plaza mayor.", answer: "está", options: ["está", "es", "son", "están"] },
+      { tag: "Tiempos · Indefinido", prompt: "Ayer nosotros ___ una película española muy buena.", answer: "vimos", options: ["vimos", "veíamos", "vemos", "veremos"] },
+      { tag: "Tiempos · Imperfecto", prompt: "Cuando era niño, siempre ___ en el parque.", answer: "jugaba", options: ["jugaba", "jugué", "juego", "jugaré"] },
+      { tag: "Tiempos · Subjuntivo", prompt: "Espero que tú ___ un buen viaje.", answer: "tengas", options: ["tengas", "tienes", "tendrás", "tuviste"] },
+      { tag: "Conectores", prompt: "Llovía mucho; ___, salimos a caminar.", answer: "sin embargo", options: ["sin embargo", "por eso", "porque", "además"] },
+      { tag: "Marcadores Temporales", prompt: "Which marker pairs naturally with Pretérito Perfecto?", answer: "esta semana", options: ["esta semana", "el año pasado", "en 1998", "anoche"] },
+      { tag: "Tiempos · Futuro Simple", prompt: "Mañana yo ___ (tener) una reunión importante.", answer: "tendré", options: ["tendré", "teneré", "tenía", "tuve"] },
+      { tag: "Verbs · Irregular", prompt: "Choose the Pretérito Indefinido (ellos) of 'poder':", answer: "pudieron", options: ["pudieron", "podieron", "pueden", "podían"] },
+      { tag: "Gramática · Pronombres", prompt: "¿Le diste el libro a Ana? — Sí, ___ di ayer.", answer: "se lo", options: ["se lo", "le lo", "lo le", "me lo"] },
+      { tag: "Tiempos · Condicional", prompt: "Yo en tu lugar ___ (hablar) con el profesor.", answer: "hablaría", options: ["hablaría", "hablaba", "hablaré", "hable"] },
+      { tag: "Conectores", prompt: "No fui a clase ___ estaba enfermo.", answer: "porque", options: ["porque", "aunque", "sino", "además"] },
+      { tag: "Tiempos · Imperativo", prompt: "Imperativo afirmativo (tú) of 'hacer':", answer: "haz", options: ["haz", "hace", "hagas", "hizo"] },
+      { tag: "Tiempos · Pluscuamperfecto", prompt: "Cuando llegué, el tren ya ___.", answer: "había salido", options: ["había salido", "ha salido", "salió", "salía"] },
+      { tag: "Marcadores Temporales", prompt: "___ que vivo en Madrid, hablo mejor español.", answer: "Desde", options: ["Desde", "Durante", "Hace", "Para"] },
+      { tag: "Verbs · Reflexive", prompt: "Todos los días me ___ a las siete.", answer: "levanto", options: ["levanto", "levantar", "levantas", "levantamos"] }
+    ];
+
+    const FOLDER_META = {
+      conectores: { title: "Conectores", sub: "Upload connector lists, PDFs & study sheets.", arr: "conectoresPdfs", parent: "gramatica", backLabel: "Back to Gramática" },
+      marcadores: { title: "Marcadores Temporales", sub: "Upload time-marker charts, PDFs & notes.", arr: "marcadoresPdfs", parent: "gramatica", backLabel: "Back to Gramática" },
+      rules: { title: "Grammar Rules", sub: "Upload grammar rules, explanations & reference PDFs.", arr: "rulesPdfs", parent: "gramatica", backLabel: "Back to Gramática" },
+      verbs: { title: "Verbs", sub: "Upload verb tables, irregular lists & PDFs.", arr: "verbsPdfs", parent: "gramatica", backLabel: "Back to Gramática" },
+      gram_otros: { title: "Gramática · Otros", sub: "Upload extra grammar worksheets & notes.", arr: "gramOtrosPdfs", parent: "gramatica", backLabel: "Back to Gramática" },
+      vocab: { title: "Vocabulario", sub: "Upload vocabulary PDFs & custom word cards.", arr: "vocabPdfs", parent: "library", backLabel: "Back to Library" },
+      dictionary: { title: "Dictionary", sub: "Upload Spanish dictionaries (PDFs) with Download & Open Reader.", arr: "dictionaryPdfs", parent: "library", backLabel: "Back to Library" },
+      otros: { title: "Otros (Books & Stories)", sub: "Upload Spanish books, short stories & reading PDFs.", arr: "otrosPdfs", parent: "library", backLabel: "Back to Library" }
+    };
+
+    const state = {
+      user: null,
+      cloudDbUrl: DEFAULT_CLOUD_DB_URL,
+      cloudLastVersion: 0,
+      aiApiKey: "",
+      serverGroqActive: false,
+      pollTimer: null,
+
+      view: "home",
+      activeFolder: "aula",
+      folderSubTab: "materials",
+      activeAulaBookId: "aula-1",
+      openAulaUnitId: null,
+      openTenseId: null,
+
+      aulaBooks: JSON.parse(JSON.stringify(DEFAULT_AULA_BOOKS)),
+      tenses: JSON.parse(JSON.stringify(DEFAULT_TENSES)),
+      conectoresPdfs: [],
+      marcadoresPdfs: [],
+      rulesPdfs: [],
+      verbsPdfs: [],
+      gramOtrosPdfs: [],
+      vocabPdfs: [],
+      dictionaryPdfs: [],
+      otrosPdfs: [],
+      cards: [],
+      usersLog: [],
+
+      quizSetNum: 0,
+      quizSeenPrompts: [],
+      quizDeck: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizSubTab: "quiz",
+
+      fqDeck: [],
+      fqIdx: 0,
+      fqScore: 0,
+      fqAnswered: false,
+
+      fcDeck: "all",
+      fcIndex: 0,
+      fcFlipped: false,
+      aiFlashcards: []
+    };
+
+    const downloadedPdfIds = (() => {
+      try { return new Set(JSON.parse(localStorage.getItem("hablaflow_downloaded_pdfs") || "[]")); }
+      catch (e) { return new Set(); }
+    })();
+
+    const pdfReaderState = { doc: null, page: 1, total: 1, scale: 1.25, blobUrl: "", fileName: "", rendering: false };
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function isAdmin() { return state.user && state.user.role === "admin"; }
+    function formatSize(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.className = `fixed top-5 right-5 z-[95] max-w-xs px-4 py-3 rounded-xl shadow-xl border text-sm font-semibold flex items-center gap-2.5 animate-in ${type === "err" ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-indigoDeep border-gold/40 text-white"}`;
+      el.innerHTML = `<i data-lucide="${type === "err" ? "alert-circle" : "check-circle-2"}" class="w-4 h-4 shrink-0 ${type === "err" ? "text-rose-600" : "text-gold-light"}"></i><span>${esc(msg)}</span>`;
+      el.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    // =========================================================================
+    // 1. PERSISTENT SESSION + DEVICE INDEXEDDB STORAGE (iOS SAFARI HARDENED)
+    // =========================================================================
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.name && parsed.role) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveSession(userObj) {
+      state.user = userObj;
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(userObj)); } catch (e) {}
+      recordUserLogin(userObj);
+    }
+
+    function clearSession() {
+      state.user = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    function detectDeviceLabel() {
+      const ua = navigator.userAgent || "";
+      if (/iPad|iPhone|iPod/.test(ua)) return "iPhone / iPad";
+      if (/Android/.test(ua)) return "Android";
+      if (/Macintosh/.test(ua)) return "Mac";
+      if (/Windows/.test(ua)) return "Windows";
+      return "Web Browser";
+    }
+
+    function safeFbKey(str) {
+      return String(str || "user").toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 60);
+    }
+
+    function applyDarkMode(enabled) {
+      document.body.classList.toggle("dark-mode", Boolean(enabled));
+      document.documentElement.classList.toggle("dark-mode", Boolean(enabled));
+      const toggle = document.getElementById("dark-mode-toggle");
+      const knob = document.getElementById("dark-mode-knob");
+      if (toggle && knob) {
+        toggle.className = `w-11 h-6 rounded-full relative transition-colors flex items-center px-0.5 ${enabled ? "bg-crimson" : "bg-stone-300"}`;
+        knob.style.transform = enabled ? "translateX(20px)" : "translateX(0px)";
+      }
+      try { localStorage.setItem("hablaflow_dark_mode", enabled ? "1" : "0"); } catch (e) {}
+    }
+
+    function recordUserLogin(userObj) {
+      if (!userObj || !userObj.name) return;
+      const ident = (userObj.email || userObj.name).trim().toLowerCase();
+      const key = `${userObj.role}:${ident}`;
+      const now = new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+      const entry = { key, name: userObj.name.trim(), email: userObj.email || "", role: userObj.role, device: detectDeviceLabel(), lastSeen: now, ts: Date.now() };
+      const idx = state.usersLog.findIndex(u => u.key === key);
+      if (idx >= 0) state.usersLog[idx] = entry;
+      else state.usersLog.unshift(entry);
+      state.usersLog.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      saveState();
+      pushUserPresence(entry);
+    }
+
+    async function removeUserAccount(userKey) {
+      if (!isAdmin() || !userKey) return;
+      const fbKey = safeFbKey(userKey);
+      state.usersLog = state.usersLog.filter(u => u.key !== userKey);
+      saveState();
+      renderUsersView();
+      updateHeaderAndCounts();
+      if (state.cloudDbUrl) {
+        const base = state.cloudDbUrl.replace(/\/+$/, "");
+        try {
+          await fetch(`${base}/hablaflow_v6/users/${fbKey}.json`, { method: "DELETE" });
+          await fetch(`${base}/hablaflow_v6/removed/${fbKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ removedAt: Date.now() })
+          });
+        } catch (e) {}
+      }
+      showToast("User removed!");
+    }
+
+    async function pushUserPresence(entry) {
+      if (!state.cloudDbUrl || !entry) return;
+      const base = state.cloudDbUrl.replace(/\/+$/, "");
+      try {
+        await fetch(`${base}/hablaflow_v6/users/${safeFbKey(entry.key)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+      } catch (e) {}
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        let settled = false;
+        const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error("IDB timeout")); } }, 2000);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(req.result); } };
+          req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(req.error); } };
+          req.onblocked = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error("IDB blocked")); } };
+        } catch (err) {
+          if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+        }
+      });
+    }
+
+    function getPersistSnapshot() {
+      return {
+        aulaBooks: state.aulaBooks,
+        tenses: state.tenses,
+        conectoresPdfs: state.conectoresPdfs,
+        marcadoresPdfs: state.marcadoresPdfs,
+        rulesPdfs: state.rulesPdfs,
+        verbsPdfs: state.verbsPdfs,
+        gramOtrosPdfs: state.gramOtrosPdfs,
+        vocabPdfs: state.vocabPdfs,
+        dictionaryPdfs: state.dictionaryPdfs,
+        otrosPdfs: state.otrosPdfs,
+        cards: state.cards,
+        usersLog: state.usersLog,
+        cloudDbUrl: state.cloudDbUrl,
+        cloudLastVersion: state.cloudLastVersion,
+        aiApiKey: state.aiApiKey
+      };
+    }
+
+    function applySnapshot(saved) {
+      if (!saved || typeof saved !== "object") return;
+      if (Array.isArray(saved.aulaBooks) && saved.aulaBooks.length > 0) state.aulaBooks = saved.aulaBooks;
+      if (Array.isArray(saved.tenses) && saved.tenses.length > 0) state.tenses = saved.tenses;
+      if (Array.isArray(saved.conectoresPdfs)) state.conectoresPdfs = saved.conectoresPdfs;
+      if (Array.isArray(saved.marcadoresPdfs)) state.marcadoresPdfs = saved.marcadoresPdfs;
+      if (Array.isArray(saved.rulesPdfs)) state.rulesPdfs = saved.rulesPdfs;
+      if (Array.isArray(saved.verbsPdfs)) state.verbsPdfs = saved.verbsPdfs;
+      if (Array.isArray(saved.gramOtrosPdfs)) state.gramOtrosPdfs = saved.gramOtrosPdfs;
+      if (Array.isArray(saved.vocabPdfs)) state.vocabPdfs = saved.vocabPdfs;
+      if (Array.isArray(saved.dictionaryPdfs)) state.dictionaryPdfs = saved.dictionaryPdfs;
+      if (Array.isArray(saved.otrosPdfs)) state.otrosPdfs = saved.otrosPdfs;
+      if (Array.isArray(saved.cards)) state.cards = saved.cards;
+      if (Array.isArray(saved.usersLog)) state.usersLog = saved.usersLog;
+      if (typeof saved.cloudDbUrl === "string" && saved.cloudDbUrl) state.cloudDbUrl = saved.cloudDbUrl;
+      if (typeof saved.cloudLastVersion === "number") state.cloudLastVersion = saved.cloudLastVersion;
+      if (typeof saved.aiApiKey === "string") state.aiApiKey = saved.aiApiKey;
+    }
+
+    async function loadState() {
+      let saved = null;
+      try {
+        const db = await openDB();
+        saved = await new Promise((res, rej) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const r = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+      } catch (e) {}
+      if (!saved) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+      }
+      applySnapshot(saved);
+    }
+
+    function saveState() {
+      const snap = getPersistSnapshot();
+      openDB().then(db => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(snap, STORAGE_KEY);
+      }).catch(() => {});
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. FILE HELPERS, PDF TEXT EXTRACTION, DOWNLOAD & BUILT-IN PDF READER
+    // =========================================================================
+    function readFileAsDataUrl(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function extractPdfText(dataUrl) {
+      if (!window.pdfjsLib || !dataUrl) return "";
+      try {
+        const blob = await dataUrlToBlob(dataUrl);
+        const buf = await blob.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        let out = "";
+        const maxPages = Math.min(pdf.numPages, 10);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          out += content.items.map(it => it.str).join(" ") + "\n";
+        }
+        return out.slice(0, 12000);
+      } catch (e) { return ""; }
+    }
+
+    async function dataUrlToBlob(dataUrl) {
+      try {
+        const res = await fetch(dataUrl);
+        return await res.blob();
+      } catch (e) {
+        const parts = dataUrl.split(",");
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+    }
+
+    function markPdfDownloaded(id) {
+      if (!id) return;
+      downloadedPdfIds.add(id);
+      try { localStorage.setItem("hablaflow_downloaded_pdfs", JSON.stringify([...downloadedPdfIds])); } catch (e) {}
+    }
+
+    function parseDriveLinks(rawUrl) {
+      const url = (rawUrl || "").trim();
+      if (!url) return null;
+      const m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([A-Za-z0-9_-]{10,})/);
+      if (m) {
+        const id = m[1];
+        return {
+          isExternal: true,
+          previewUrl: `https://drive.google.com/file/d/${id}/preview`,
+          downloadUrl: `https://drive.google.com/uc?export=download&id=${id}`,
+          viewUrl: `https://drive.google.com/file/d/${id}/view`
+        };
+      }
+      if (/^https?:\/\//i.test(url)) {
+        return { isExternal: true, previewUrl: url, downloadUrl: url, viewUrl: url };
+      }
+      return null;
+    }
+
+    async function downloadFileToDevice(id, dataUrl, fileName, rerenderCb) {
+      if (!dataUrl) { showToast("File not available yet.", "err"); return; }
+      const ext = parseDriveLinks(dataUrl);
+      if (ext) {
+        markPdfDownloaded(id);
+        if (typeof rerenderCb === "function") rerenderCb();
+        window.open(ext.downloadUrl, "_blank", "noopener");
+        showToast(`Downloading "${fileName || "file"}"...`);
+        return;
+      }
+      try {
+        const blob = await dataUrlToBlob(dataUrl);
+        const url = URL.createObjectURL(blob);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName || "file.pdf";
+        if (isIOS) { a.target = "_blank"; a.rel = "noopener"; }
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        markPdfDownloaded(id);
+        if (typeof rerenderCb === "function") rerenderCb();
+        showToast(`Downloaded "${fileName || "file"}"!`);
+      } catch (e) {
+        showToast("Download failed.", "err");
+      }
+    }
+
+    async function renderPdfReaderPage(num) {
+      if (!pdfReaderState.doc || pdfReaderState.rendering) return;
+      pdfReaderState.rendering = true;
+      const pageNum = Math.max(1, Math.min(pdfReaderState.total, num));
+      pdfReaderState.page = pageNum;
+      const canvas = document.getElementById("pdf-reader-canvas");
+      const loading = document.getElementById("pdf-reader-loading");
+      try {
+        const page = await pdfReaderState.doc.getPage(pageNum);
+        const stage = document.getElementById("pdf-reader-stage");
+        const baseViewport = page.getViewport({ scale: 1 });
+        const fitWidth = Math.max(300, Math.min(stage.clientWidth - 28, 920));
+        const effectiveScale = (fitWidth / baseViewport.width) * (pdfReaderState.scale / 1.25);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = page.getViewport({ scale: effectiveScale * dpr });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.width = Math.round(viewport.width / dpr) + "px";
+        canvas.style.height = Math.round(viewport.height / dpr) + "px";
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        loading.classList.add("hidden");
+        canvas.classList.remove("hidden");
+        document.getElementById("pdf-page-input").value = String(pageNum);
+        document.getElementById("pdf-page-total").textContent = `/ ${pdfReaderState.total}`;
+        document.getElementById("pdf-reader-meta").textContent = `Page ${pageNum} of ${pdfReaderState.total}`;
+        document.getElementById("pdf-zoom-label").textContent = `${Math.round((pdfReaderState.scale / 1.25) * 100)}%`;
+        document.getElementById("pdf-prev-page").disabled = pageNum <= 1;
+        document.getElementById("pdf-next-page").disabled = pageNum >= pdfReaderState.total;
+        stage.scrollTop = 0;
+      } catch (err) {
+        loading.innerHTML = `<span class="text-rose-300">Could not render page. Tap "Tab" above.</span>`;
+        loading.classList.remove("hidden");
+      } finally {
+        pdfReaderState.rendering = false;
+      }
+    }
+
+    async function openSavedPdf(dataUrl, fileName) {
+      if (!dataUrl) { showToast("PDF not available.", "err"); return; }
+      const modal = document.getElementById("pdf-reader-modal");
+      const canvas = document.getElementById("pdf-reader-canvas");
+      const iframe = document.getElementById("pdf-reader-iframe");
+      const footer = document.getElementById("pdf-reader-footer");
+      const loading = document.getElementById("pdf-reader-loading");
+      document.getElementById("pdf-reader-title").textContent = fileName || "Document.pdf";
+      document.getElementById("pdf-reader-meta").textContent = "Opening PDF...";
+      canvas.classList.add("hidden");
+      iframe.classList.add("hidden");
+      iframe.src = "about:blank";
+      footer.classList.remove("hidden");
+      loading.classList.remove("hidden");
+      loading.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin text-gold-light"></i> Opening PDF...`;
+      modal.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+
+      if (pdfReaderState.blobUrl && pdfReaderState.blobUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(pdfReaderState.blobUrl); } catch (e) {}
+      }
+
+      const ext = parseDriveLinks(dataUrl);
+      if (ext) {
+        pdfReaderState.blobUrl = ext.viewUrl;
+        loading.classList.add("hidden");
+        footer.classList.add("hidden");
+        iframe.src = ext.previewUrl;
+        iframe.classList.remove("hidden");
+        document.getElementById("pdf-reader-meta").textContent = "Google Drive / Cloud PDF";
+        return;
+      }
+
+      try {
+        const blob = await dataUrlToBlob(dataUrl);
+        pdfReaderState.blobUrl = URL.createObjectURL(blob);
+        pdfReaderState.fileName = fileName || "document.pdf";
+        pdfReaderState.scale = 1.25;
+        if (window.pdfjsLib) {
+          const buf = await blob.arrayBuffer();
+          pdfReaderState.doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+          pdfReaderState.total = pdfReaderState.doc.numPages || 1;
+          await renderPdfReaderPage(1);
+        } else {
+          window.open(pdfReaderState.blobUrl, "_blank", "noopener");
+          modal.classList.add("hidden");
+        }
+      } catch (e) {
+        loading.innerHTML = `<span class="text-rose-300">Preview unavailable. Tap "Tab" above.</span>`;
+      }
+    }
+
+    function closePdfReader() {
+      document.getElementById("pdf-reader-modal").classList.add("hidden");
+      document.getElementById("pdf-reader-iframe").src = "about:blank";
+      pdfReaderState.doc = null;
+      if (pdfReaderState.blobUrl && pdfReaderState.blobUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(pdfReaderState.blobUrl); } catch (e) {}
+      }
+      pdfReaderState.blobUrl = "";
+    }
+
+    function getYoutubeEmbedUrl(url) {
+      if (!url) return "";
+      const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? `https://www.youtube.com/embed/${m[1]}` : "";
+    }
+
+    // =========================================================================
+    // 3. GROQ AI ENGINE (VERCEL /api/ai -> PERSONAL gsk_ KEY -> SMART BUILT-IN)
+    // =========================================================================
+    async function checkServerGroqStatus() {
+      if (!window.location.protocol.startsWith("http")) return;
+      try {
+        const res = await fetch("/api/ai", { method: "GET", cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.configured) {
+          state.serverGroqActive = true;
+          updateHeaderAndCounts();
+        }
+      } catch (e) {}
+    }
+
+    async function callGroqAI(promptText) {
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await fetch("/api/ai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: promptText })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.text) { state.serverGroqActive = true; return data.text; }
+          }
+        } catch (e) {}
+      }
+
+      const key = (state.aiApiKey || "").trim();
+      if (!key) return null;
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [
+              { role: "system", content: "You are a helpful, accurate Spanish language tutor inside HablaFlow. Use the uploaded file context when relevant and also answer general Spanish/academic questions clearly like Gemini or ChatGPT." },
+              { role: "user", content: promptText }
+            ],
+            temperature: 0.5,
+            max_tokens: 1000
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data?.choices?.[0]?.message?.content || null;
+      } catch (e) { return null; }
+    }
+
+    function collectUploadedContext(query) {
+      const ql = (query || "").toLowerCase();
+      const matches = [];
+      let textContext = "";
+
+      state.aulaBooks.forEach(book => {
+        (book.units || []).forEach(u => {
+          const hay = `${book.title} ${book.level} ${u.unitNum} ${u.title} ${u.esText || ""} ${u.enText || ""}`.toLowerCase();
+          if (!ql || hay.includes(ql) || ql.split(/\s+/).some(w => w.length > 2 && hay.includes(w))) {
+            matches.push({
+              kind: `${book.title} · ${u.unitNum}`,
+              title: u.title,
+              sub: "Aula Internacional Chapter",
+              action: () => { state.activeAulaBookId = book.id; state.openAulaUnitId = u.id; navigate("folder:aula"); }
+            });
+            if (u.esText || u.enText) textContext += `\n[${book.title} ${u.unitNum} - ${u.title}]: ${(u.esText || u.enText).slice(0, 1200)}`;
+          }
+        });
+      });
+
+      state.tenses.forEach(t => {
+        (t.items || []).forEach(p => {
+          const hay = `tiempos verbales ${t.name} ${p.title} ${p.fileName} ${p.pdfText || ""}`.toLowerCase();
+          if (!ql || hay.includes(ql) || ql.split(/\s+/).some(w => w.length > 2 && hay.includes(w))) {
+            matches.push({
+              kind: `Tiempos · ${t.name}`,
+              title: p.title,
+              sub: p.fileName,
+              action: () => { state.openTenseId = t.id; navigate("folder:tiempos"); }
+            });
+            if (p.pdfText) textContext += `\n[Tense ${t.name} - ${p.title}]: ${p.pdfText.slice(0, 1000)}`;
+          }
+        });
+      });
+
+      Object.entries(FOLDER_META).forEach(([key, meta]) => {
+        (state[meta.arr] || []).forEach(p => {
+          const hay = `${meta.title} ${p.title} ${p.tag || ""} ${p.fileName} ${p.pdfText || ""}`.toLowerCase();
+          if (!ql || hay.includes(ql) || ql.split(/\s+/).some(w => w.length > 2 && hay.includes(w))) {
+            matches.push({
+              kind: meta.title,
+              title: p.title,
+              sub: p.fileName,
+              action: () => navigate(`folder:${key}`)
+            });
+            if (p.pdfText) textContext += `\n[${meta.title} - ${p.title}]: ${p.pdfText.slice(0, 1000)}`;
+          }
+        });
+      });
+
+      return { matches: matches.slice(0, 8), textContext: textContext.slice(0, 5000) };
+    }
+
+    async function runAiSearch(scope, rawQuery) {
+      const q = (rawQuery || "").trim();
+      const box = document.getElementById(`ai-results-${scope}`);
+      if (!box) return;
+      if (!q) { box.classList.add("hidden"); return; }
+
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="flex items-center gap-2 text-xs font-semibold text-indigoDeep"><i data-lucide="loader-2" class="w-4 h-4 animate-spin text-crimson"></i> Asking Groq AI &amp; scanning uploaded files...</div>`;
+      if (window.lucide) lucide.createIcons();
+
+      const { matches, textContext } = collectUploadedContext(q);
+      const prompt = `Student question: "${q}"\n${textContext ? `\nRelevant uploaded files from HablaFlow Library:\n${textContext}\n` : ""}\nAnswer clearly, concisely, and helpfully (with Spanish examples if helpful). If uploaded file context answers it, reference that material directly.`;
+
+      let aiAnswer = await callGroqAI(prompt);
+      let sourceLabel = aiAnswer ? "Groq AI (Llama 3.3)" : "Smart Built-in AI";
+
+      if (!aiAnswer) {
+        const ql = q.toLowerCase();
+        const kb = AI_SPANISH_KB.find(x => x.keys.some(k => ql.includes(k)));
+        if (kb) aiAnswer = `${kb.title}: ${kb.summary}`;
+        else if (matches.length > 0) aiAnswer = `Found ${matches.length} matching uploaded item(s) in your HablaFlow Library for "${q}". Tap any item below to open it directly.`;
+        else aiAnswer = `No local file matched "${q}" yet. Connect your Groq API key (via Vercel GROQ_API_KEY or ☰ Menu → Groq AI Engine) to get full live AI answers like Gemini & ChatGPT on any question.`;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigoDeep text-gold-light text-[10px] font-bold uppercase">${esc(sourceLabel)}</span>
+          <button type="button" class="ai-close-res text-[#64748B] hover:text-indigoDeep"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="text-sm text-indigoDeep leading-relaxed whitespace-pre-line">${esc(aiAnswer)}</div>
+        ${matches.length ? `
+          <div class="pt-2 border-t border-[#E2E8F0] space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Matching Uploaded Files</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${matches.map((m, i) => `
+                <button type="button" data-match-idx="${i}" class="ai-match-btn text-left p-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-crimson transition-colors">
+                  <div class="text-[10px] font-bold text-crimson uppercase">${esc(m.kind)}</div>
+                  <div class="text-xs font-bold text-indigoDeep truncate">${esc(m.title)}</div>
+                  <div class="text-[11px] text-[#64748B] truncate">${esc(m.sub)}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      `;
+      box.querySelector(".ai-close-res").addEventListener("click", () => box.classList.add("hidden"));
+      box.querySelectorAll(".ai-match-btn").forEach(btn => btn.addEventListener("click", () => {
+        const m = matches[Number(btn.dataset.matchIdx)];
+        if (m && m.action) m.action();
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. MULTI-USER CLOUD SYNC (FIREBASE REALTIME DATABASE — SAFE ROLE SPLIT)
+    // =========================================================================
+    async function pushCloud(silent = false) {
+      if (!state.cloudDbUrl || !isAdmin()) return;
+      const base = state.cloudDbUrl.replace(/\/+$/, "");
+      const payload = { ...getPersistSnapshot(), version: Date.now() };
+      delete payload.aiApiKey;
+      delete payload.usersLog;
+      try {
+        const res = await fetch(`${base}/hablaflow_v6/content.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          state.cloudLastVersion = payload.version;
+          saveState();
+          if (!silent) showToast("Synced to Firebase for all users!");
+        } else {
+          if (!silent) showToast("Firebase sync failed (check file size — use Google Drive link for large PDFs).", "err");
+        }
+      } catch (e) { if (!silent) showToast("Cloud sync failed.", "err"); }
+    }
+
+    async function pullCloud(silent = true) {
+      if (!state.cloudDbUrl) return;
+      const base = state.cloudDbUrl.replace(/\/+$/, "");
+      let changed = false;
+      try {
+        const res = await fetch(`${base}/hablaflow_v6/content.json`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object" && (data.version || 0) > (state.cloudLastVersion || 0)) {
+            applySnapshot(data);
+            state.cloudLastVersion = data.version || Date.now();
+            changed = true;
+          }
+        }
+      } catch (e) {}
+
+      if (isAdmin()) {
+        try {
+          const uRes = await fetch(`${base}/hablaflow_v6/users.json`, { cache: "no-store" });
+          if (uRes.ok) {
+            const uObj = await uRes.json();
+            if (uObj && typeof uObj === "object") {
+              const list = Object.values(uObj).filter(x => x && x.name).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+              if (list.length !== state.usersLog.length || (list[0]?.ts !== state.usersLog[0]?.ts)) {
+                state.usersLog = list;
+                changed = true;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      // If a logged-in student was removed by Admin, sign them out automatically
+      if (state.user && !isAdmin()) {
+        try {
+          const myKey = safeFbKey(`${state.user.role}:${(state.user.email || state.user.name).trim().toLowerCase()}`);
+          const rRes = await fetch(`${base}/hablaflow_v6/removed/${myKey}.json`, { cache: "no-store" });
+          if (rRes.ok) {
+            const rData = await rRes.json();
+            if (rData && rData.removedAt) {
+              clearSession();
+              document.getElementById("entry-gate").classList.remove("hidden");
+              showToast("Your session was ended by Admin.", "err");
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (changed) {
+        saveState();
+        renderAll();
+        if (!silent) showToast("Updated from Cloud!");
+      } else if (!silent) {
+        showToast("Already up to date!");
+      }
+    }
+
+    function startPolling() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(() => pullCloud(true), 12000);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & HEADER COUNTS
+    // =========================================================================
+    function navigate(target) {
+      document.getElementById("menu-drawer-backdrop").classList.add("hidden");
+      if (target.startsWith("folder:")) {
+        state.view = "folder";
+        state.activeFolder = target.split(":")[1];
+        state.folderSubTab = "materials";
+      } else {
+        state.view = target;
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHeaderAndCounts() {
+      const aiStatusText = state.serverGroqActive ? "Groq Live (All Users)" : (state.aiApiKey ? "Live Groq AI" : "Smart Built-in");
+      document.getElementById("drawer-ai-status").textContent = aiStatusText;
+      document.getElementById("drawer-ai-key").value = state.aiApiKey || "";
+      document.querySelectorAll(".ai-mode-pill").forEach(el => { el.textContent = aiStatusText; });
+
+      // Admin-only Users access
+      // Populate Canva-style Top Profile Card inside Menu
+      const pName = state.user ? state.user.name : "Student";
+      const pEmail = isAdmin() ? "Admin Account" : (state.user?.email || "Student Account");
+      document.getElementById("drawer-profile-avatar").textContent = (pName.replace(/^@/, "").charAt(0) || "S").toUpperCase();
+      document.getElementById("drawer-profile-name").textContent = pName;
+      document.getElementById("drawer-profile-email").textContent = pEmail;
+      const pRole = document.getElementById("drawer-profile-role");
+      pRole.textContent = isAdmin() ? "ADMIN" : "STUDENT";
+      pRole.className = isAdmin() ? "px-2 py-0.5 rounded-full bg-gold-light text-indigoDeep text-[10px] font-bold uppercase shrink-0" : "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase shrink-0";
+
+      const usersBtn = document.getElementById("drawer-users-btn");
+      const usersBanner = document.getElementById("home-admin-users-banner");
+      if (isAdmin()) {
+        usersBtn.classList.remove("hidden");
+        usersBanner.classList.remove("hidden");
+      } else {
+        usersBtn.classList.add("hidden");
+        usersBanner.classList.add("hidden");
+        if (state.view === "users" || state.view === "sync") state.view = "home";
+      }
+      document.getElementById("drawer-users-count").textContent = String(state.usersLog.length);
+      document.getElementById("home-admin-users-summary").textContent = `${state.usersLog.length} user(s) logged in`;
+
+      // Counts
+      document.getElementById("lib-count-aula").textContent = `${state.aulaBooks.length} Books`;
+      document.getElementById("lib-count-vocab").textContent = `${state.vocabPdfs.length} items`;
+      document.getElementById("lib-count-dictionary").textContent = `${state.dictionaryPdfs.length} items`;
+      document.getElementById("lib-count-otros").textContent = `${state.otrosPdfs.length} items`;
+
+      const tenseTotal = state.tenses.reduce((s, t) => s + (t.items || []).length, 0);
+      document.getElementById("gram-count-tiempos").textContent = `${state.tenses.length} Tenses · ${tenseTotal} files`;
+      document.getElementById("gram-count-conectores").textContent = `${state.conectoresPdfs.length} items`;
+      document.getElementById("gram-count-marcadores").textContent = `${state.marcadoresPdfs.length} items`;
+      document.getElementById("gram-count-rules").textContent = `${state.rulesPdfs.length} items`;
+      document.getElementById("gram-count-verbs").textContent = `${state.verbsPdfs.length} items`;
+      document.getElementById("gram-count-gram_otros").textContent = `${state.gramOtrosPdfs.length} items`;
+
+      document.getElementById("cs-db-url").value = state.cloudDbUrl || "";
+      document.getElementById("cs-status-msg").textContent = state.cloudDbUrl ? `Connected: ${state.cloudDbUrl}` : "Not connected yet — saving locally on this device.";
+
+      document.querySelectorAll(".mob-btn").forEach(b => {
+        const active = b.dataset.mob === state.view || (b.dataset.mob === "library" && (state.view === "folder" || state.view === "gramatica")) || (b.dataset.mob === "account" && (state.view === "users" || state.view === "sync"));
+        b.className = `mob-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold ${active ? "text-crimson" : "text-[#64748B]"}`;
+      });
+    }
+
+    function renderAll() {
+      ["home", "library", "gramatica", "folder", "quiz", "users", "sync"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", state.view !== v);
+      });
+      updateHeaderAndCounts();
+      if (state.view === "folder") renderFolderView();
+      if (state.view === "quiz") renderQuizView();
+      if (state.view === "users") renderUsersView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. AULA INTERNACIONAL (6 BOOKS -> CHAPTERS -> 5-ITEM EXPANDABLE LIST)
+    // =========================================================================
+    function renderAulaFolder() {
+      const box = document.getElementById("folder-content");
+      const book = state.aulaBooks.find(b => b.id === state.activeAulaBookId) || state.aulaBooks[0];
+      const admin = isAdmin();
+      const units = book.units || [];
+
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">Aula Internacional</h2>
+              <p class="text-xs text-[#64748B]">Select a book (Aula 1–6) and tap any chapter to open Español/Inglés versions, Audios, Vídeos &amp; Examen Autocorregible.</p>
+            </div>
+            ${admin ? `<button id="au-add-book-btn" type="button" class="px-3 py-2 rounded-xl bg-indigoDeep text-gold-light text-xs font-bold">+ Add Aula Book</button>` : ""}
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            ${state.aulaBooks.map(b => `
+              <button data-book="${esc(b.id)}" type="button" class="au-book-btn p-3 rounded-xl border text-left transition-all ${b.id === book.id ? "bg-crimson text-white border-crimson shadow-sm" : "bg-ivory border-[#E2E8F0] text-indigoDeep hover:border-crimson/40"}">
+                <div class="font-sans tracking-tight font-bold text-sm">${esc(b.title)}</div>
+                <div class="text-[10px] ${b.id === book.id ? "text-gold-light" : "text-[#64748B]"}">${esc(b.level)} · ${(b.units || []).length} ch.</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        ${admin ? `
+          <form id="au-add-unit-form" class="bg-white rounded-2xl border border-gold/40 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-crimson flex items-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Admin: Add Chapter to ${esc(book.title)}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="au-u-num" type="text" required placeholder="e.g. Unidad 5" class="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs focus:outline-none focus:border-crimson" />
+              <input id="au-u-title" type="text" required placeholder="Chapter title (e.g. Tus amigos son mis amigos)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs focus:outline-none focus:border-crimson" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold">+ Create Chapter</button>
+          </form>
+        ` : ""}
+
+        <div class="space-y-3">
+          ${units.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-[#CBD5E1] p-8 text-center text-sm text-[#64748B]">
+              No chapters uploaded in <strong>${esc(book.title)}</strong> yet.${admin ? " Use the form above to add Unidad 1, Unidad 2, etc." : ""}
+            </div>
+          ` : units.map(u => {
+            const isOpen = state.openAulaUnitId === u.id;
+            const audios = u.audios || [];
+            const videos = u.videos || [];
+            return `
+              <div class="bg-white rounded-2xl border ${isOpen ? "border-crimson/50 shadow-md" : "border-[#E2E8F0] shadow-sm"} overflow-hidden transition-all">
+                <div class="p-4 flex items-center justify-between gap-3 cursor-pointer au-toggle-unit hover:bg-ivory/60" data-unit="${esc(u.id)}">
+                  <div class="min-w-0">
+                    <span class="px-2 py-0.5 rounded-full bg-indigoDeep text-gold-light text-[10px] font-bold uppercase">${esc(u.unitNum)}</span>
+                    <h4 class="font-sans tracking-tight text-lg font-bold text-indigoDeep mt-0.5 truncate">${esc(u.title)}</h4>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${admin ? `<button data-del-unit="${esc(u.id)}" type="button" class="au-del-unit p-2 rounded-xl border border-rose-200 bg-rose-50 text-[#DC2626]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+                    <div class="w-8 h-8 rounded-xl bg-parchment flex items-center justify-center text-indigoDeep">
+                      <i data-lucide="${isOpen ? "chevron-up" : "chevron-down"}" class="w-4 h-4"></i>
+                    </div>
+                  </div>
+                </div>
+
+                ${isOpen ? `
+                  <div class="border-t border-[#E2E8F0] bg-ivory/50 p-4 space-y-3 animate-in">
+
+                    <!-- i. Español Versión -->
+                    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg bg-crimson-light text-crimson text-xs font-bold flex items-center justify-center">i</span>
+                          <span class="font-bold text-sm text-indigoDeep">Español Versión</span>
+                        </div>
+                        ${admin ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <label class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-gold-light text-indigoDeep text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload PDF
+                              <input type="file" accept=".pdf,application/pdf" class="hidden au-upload-slot" data-unit="${esc(u.id)}" data-slot="es" />
+                            </label>
+                            <button type="button" class="au-link-slot px-3 py-1.5 rounded-lg bg-indigoDeep text-gold-light text-[11px] font-bold inline-flex items-center gap-1" data-unit="${esc(u.id)}" data-slot="es">
+                              <i data-lucide="link" class="w-3 h-3"></i> + Google Drive Link
+                            </button>
+                          </div>
+                        ` : ""}
+                      </div>
+                      ${u.esPdfUrl ? `
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <span class="text-xs text-[#475569] truncate">${esc(u.esPdfName || "Espanol.pdf")}</span>
+                          <div class="flex items-center gap-2">
+                            <button type="button" data-dl-slot="es" data-unit="${esc(u.id)}" class="au-dl-slot px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="${downloadedPdfIds.has(u.id + "_es") ? "check-circle-2" : "download"}" class="w-3.5 h-3.5"></i> ${downloadedPdfIds.has(u.id + "_es") ? "Downloaded" : "Download"}</button>
+                            <button type="button" data-open-slot="es" data-unit="${esc(u.id)}" class="au-open-slot px-3 py-1.5 rounded-lg bg-indigoDeep text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-gold-light"></i> Open</button>
+                          </div>
+                        </div>
+                      ` : `<p class="text-xs text-[#64748B]">No Español version uploaded yet.</p>`}
+                    </div>
+
+                    <!-- ii. Inglés Versión -->
+                    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg bg-crimson-light text-crimson text-xs font-bold flex items-center justify-center">ii</span>
+                          <span class="font-bold text-sm text-indigoDeep">Inglés Versión</span>
+                        </div>
+                        ${admin ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <label class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-gold-light text-indigoDeep text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload PDF
+                              <input type="file" accept=".pdf,application/pdf" class="hidden au-upload-slot" data-unit="${esc(u.id)}" data-slot="en" />
+                            </label>
+                            <button type="button" class="au-link-slot px-3 py-1.5 rounded-lg bg-indigoDeep text-gold-light text-[11px] font-bold inline-flex items-center gap-1" data-unit="${esc(u.id)}" data-slot="en">
+                              <i data-lucide="link" class="w-3 h-3"></i> + Google Drive Link
+                            </button>
+                          </div>
+                        ` : ""}
+                      </div>
+                      ${u.enPdfUrl ? `
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <span class="text-xs text-[#475569] truncate">${esc(u.enPdfName || "Ingles.pdf")}</span>
+                          <div class="flex items-center gap-2">
+                            <button type="button" data-dl-slot="en" data-unit="${esc(u.id)}" class="au-dl-slot px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="${downloadedPdfIds.has(u.id + "_en") ? "check-circle-2" : "download"}" class="w-3.5 h-3.5"></i> ${downloadedPdfIds.has(u.id + "_en") ? "Downloaded" : "Download"}</button>
+                            <button type="button" data-open-slot="en" data-unit="${esc(u.id)}" class="au-open-slot px-3 py-1.5 rounded-lg bg-indigoDeep text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-gold-light"></i> Open</button>
+                          </div>
+                        </div>
+                      ` : `<p class="text-xs text-[#64748B]">No Inglés version uploaded yet.</p>`}
+                    </div>
+
+                    <!-- iii. Audios -->
+                    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg bg-crimson-light text-crimson text-xs font-bold flex items-center justify-center">iii</span>
+                          <span class="font-bold text-sm text-indigoDeep">Audios (${audios.length})</span>
+                        </div>
+                        ${admin ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" class="au-link-audio px-3 py-1.5 rounded-lg bg-indigoDeep text-gold-light text-[11px] font-bold inline-flex items-center gap-1" data-unit="${esc(u.id)}">
+                              <i data-lucide="link" class="w-3 h-3"></i> + Drive Audio Link
+                            </button>
+                            <label class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-gold-light text-indigoDeep text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Small Audio
+                              <input type="file" accept="audio/*" class="hidden au-upload-media" data-unit="${esc(u.id)}" data-media="audio" />
+                            </label>
+                          </div>
+                        ` : ""}
+                      </div>
+                      ${audios.length ? audios.map((a, idx) => {
+                        const dLink = parseDriveLinks(a.driveUrl || a.dataUrl);
+                        return `
+                        <div class="p-2.5 rounded-xl bg-ivory border border-[#E2E8F0] space-y-1.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-indigoDeep truncate">▶ ${esc(a.name)}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                              <button type="button" data-dl-audio="${idx}" data-unit="${esc(u.id)}" class="au-dl-audio px-2.5 py-1 rounded-lg bg-crimson text-white text-[11px] font-bold">Download</button>
+                              ${admin ? `<button type="button" data-del-audio="${idx}" data-unit="${esc(u.id)}" class="au-del-audio p-1 rounded-lg bg-rose-50 text-[#DC2626]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+                            </div>
+                          </div>
+                          ${dLink ? `<iframe class="w-full h-16 rounded-lg border-0 bg-white" src="${esc(dLink.previewUrl)}" allow="autoplay"></iframe>` : `<audio controls class="w-full h-9" src="${a.dataUrl}"></audio>`}
+                        </div>
+                      `;
+                      }).join("") : `<p class="text-xs text-[#64748B]">No audios uploaded yet.</p>`}
+                    </div>
+
+                    <!-- iv. Vídeos -->
+                    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg bg-crimson-light text-crimson text-xs font-bold flex items-center justify-center">iv</span>
+                          <span class="font-bold text-sm text-indigoDeep">Vídeos (${videos.length})</span>
+                        </div>
+                        ${admin ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-add-dvid="${esc(u.id)}" class="au-add-dvid px-3 py-1.5 rounded-lg bg-indigoDeep text-gold-light text-[11px] font-bold inline-flex items-center gap-1"><i data-lucide="link" class="w-3 h-3"></i> + Drive Video Link</button>
+                            <button type="button" data-add-yt="${esc(u.id)}" class="au-add-yt px-3 py-1.5 rounded-lg bg-crimson text-white text-[11px] font-bold">+ YouTube Link</button>
+                            <label class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-gold-light text-indigoDeep text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Small Video
+                              <input type="file" accept="video/*" class="hidden au-upload-media" data-unit="${esc(u.id)}" data-media="video" />
+                            </label>
+                          </div>
+                        ` : ""}
+                      </div>
+                      ${videos.length ? videos.map((v, idx) => {
+                        const yt = getYoutubeEmbedUrl(v.ytUrl || "");
+                        const dVid = parseDriveLinks(v.driveUrl || "");
+                        return `
+                          <div class="p-2.5 rounded-xl bg-ivory border border-[#E2E8F0] space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-xs font-bold text-indigoDeep truncate">▶ ${esc(v.name)}</span>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                ${(v.dataUrl || v.driveUrl) ? `<button type="button" data-dl-video="${idx}" data-unit="${esc(u.id)}" class="au-dl-video px-2.5 py-1 rounded-lg bg-crimson text-white text-[11px] font-bold">Download</button>` : ""}
+                                ${admin ? `<button type="button" data-del-video="${idx}" data-unit="${esc(u.id)}" class="au-del-video p-1 rounded-lg bg-rose-50 text-[#DC2626]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+                              </div>
+                            </div>
+                            ${v.dataUrl ? `<video controls class="w-full max-h-64 rounded-lg bg-black" src="${v.dataUrl}"></video>` : (dVid ? `<div class="aspect-video rounded-lg overflow-hidden bg-black"><iframe class="w-full h-full border-0" src="${esc(dVid.previewUrl)}" allow="autoplay" allowfullscreen></iframe></div>` : (yt ? `<div class="aspect-video rounded-lg overflow-hidden bg-black"><iframe class="w-full h-full" src="${yt}" allowfullscreen></iframe></div>` : ""))}
+                          </div>
+                        `;
+                      }).join("") : `<p class="text-xs text-[#64748B]">No vídeos uploaded yet.</p>`}
+                    </div>
+
+                    <!-- v. Examen Autocorregible -->
+                    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="w-6 h-6 rounded-lg bg-crimson-light text-crimson text-xs font-bold flex items-center justify-center">v</span>
+                          <span class="font-bold text-sm text-indigoDeep">Examen Autocorregible</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          ${admin ? `
+                            <label class="px-3 py-1.5 rounded-lg bg-parchment hover:bg-gold-light text-indigoDeep text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Exam PDF
+                              <input type="file" accept=".pdf,application/pdf" class="hidden au-upload-slot" data-unit="${esc(u.id)}" data-slot="exam" />
+                            </label>
+                            <button type="button" class="au-link-slot px-3 py-1.5 rounded-lg bg-indigoDeep text-gold-light text-[11px] font-bold inline-flex items-center gap-1" data-unit="${esc(u.id)}" data-slot="exam">
+                              <i data-lucide="link" class="w-3 h-3"></i> + Google Drive Link
+                            </button>
+                          ` : ""}
+                          <button type="button" data-ai-uquiz="${esc(u.id)}" class="au-ai-quiz px-3 py-1.5 rounded-lg bg-indigoDeep text-gold-light text-[11px] font-bold inline-flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Start AI Exam ▶
+                          </button>
+                        </div>
+                      </div>
+                      ${u.examPdfUrl ? `
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <span class="text-xs text-[#475569] truncate">${esc(u.examPdfName || "Examen.pdf")}</span>
+                          <div class="flex items-center gap-2">
+                            <button type="button" data-dl-slot="exam" data-unit="${esc(u.id)}" class="au-dl-slot px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="${downloadedPdfIds.has(u.id + "_exam") ? "check-circle-2" : "download"}" class="w-3.5 h-3.5"></i> ${downloadedPdfIds.has(u.id + "_exam") ? "Downloaded" : "Download"}</button>
+                            <button type="button" data-open-slot="exam" data-unit="${esc(u.id)}" class="au-open-slot px-3 py-1.5 rounded-lg bg-indigoDeep text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-gold-light"></i> Open</button>
+                          </div>
+                        </div>
+                      ` : `<p class="text-xs text-[#64748B]">Tap "Start AI Exam ▶" for an interactive Groq AI test, or Admin can upload an Exam PDF.</p>`}
+                    </div>
+
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      box.querySelectorAll(".au-book-btn").forEach(b => b.addEventListener("click", () => {
+        state.activeAulaBookId = b.dataset.book;
+        state.openAulaUnitId = null;
+        renderAulaFolder();
+        if (window.lucide) lucide.createIcons();
+      }));
+
+      const addBookBtn = document.getElementById("au-add-book-btn");
+      if (addBookBtn) addBookBtn.addEventListener("click", () => {
+        const nextNum = state.aulaBooks.length + 1;
+        state.aulaBooks.push({ id: `aula-${nextNum}`, title: `Aula ${nextNum}`, level: "Custom", units: [] });
+        state.activeAulaBookId = `aula-${nextNum}`;
+        saveState(); updateHeaderAndCounts(); renderAulaFolder(); pushCloud(true);
+      });
+
+      const addUnitForm = document.getElementById("au-add-unit-form");
+      if (addUnitForm) addUnitForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const u = {
+          id: "u_" + Date.now().toString(36),
+          unitNum: document.getElementById("au-u-num").value.trim(),
+          title: document.getElementById("au-u-title").value.trim(),
+          esPdfUrl: "", esPdfName: "", esText: "",
+          enPdfUrl: "", enPdfName: "", enText: "",
+          examPdfUrl: "", examPdfName: "", examText: "",
+          audios: [], videos: []
+        };
+        book.units.push(u);
+        state.openAulaUnitId = u.id;
+        saveState(); updateHeaderAndCounts(); renderAulaFolder(); pushCloud(true);
+        showToast(`${u.unitNum} created!`);
+      });
+
+      box.querySelectorAll(".au-toggle-unit").forEach(el => el.addEventListener("click", e => {
+        if (e.target.closest(".au-del-unit")) return;
+        const uid = el.dataset.unit;
+        state.openAulaUnitId = state.openAulaUnitId === uid ? null : uid;
+        renderAulaFolder();
+        if (window.lucide) lucide.createIcons();
+      }));
+
+      box.querySelectorAll(".au-del-unit").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        book.units = units.filter(x => x.id !== b.dataset.delUnit);
+        saveState(); updateHeaderAndCounts(); renderAulaFolder(); pushCloud(true);
+      }));
+
+      box.querySelectorAll(".au-link-slot").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        const slot = b.dataset.slot;
+        const link = prompt("Paste Google Drive or direct PDF link:");
+        if (!link || !link.trim()) return;
+        const name = prompt("Display file name (e.g. Unidad_5.pdf):", `${u.unitNum}_${slot}.pdf`) || `${u.unitNum}.pdf`;
+        if (slot === "es") { u.esPdfUrl = link.trim(); u.esPdfName = name.trim(); }
+        if (slot === "en") { u.enPdfUrl = link.trim(); u.enPdfName = name.trim(); }
+        if (slot === "exam") { u.examPdfUrl = link.trim(); u.examPdfName = name.trim(); }
+        saveState(); renderAulaFolder(); pushCloud(true);
+        showToast("Google Drive PDF link saved!");
+      }));
+
+      box.querySelectorAll(".au-upload-slot").forEach(inp => inp.addEventListener("change", async () => {
+        const f = inp.files[0]; if (!f) return;
+        const u = units.find(x => x.id === inp.dataset.unit); if (!u) return;
+        const slot = inp.dataset.slot;
+        showToast("Uploading PDF...");
+        const dataUrl = await readFileAsDataUrl(f);
+        const txt = await extractPdfText(dataUrl);
+        if (slot === "es") { u.esPdfUrl = dataUrl; u.esPdfName = f.name; u.esText = txt; }
+        if (slot === "en") { u.enPdfUrl = dataUrl; u.enPdfName = f.name; u.enText = txt; }
+        if (slot === "exam") { u.examPdfUrl = dataUrl; u.examPdfName = f.name; u.examText = txt; }
+        saveState(); renderAulaFolder(); pushCloud(true);
+        showToast("PDF saved!");
+      }));
+
+      box.querySelectorAll(".au-dl-slot").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        const s = b.dataset.dlSlot;
+        const url = s === "es" ? u.esPdfUrl : (s === "en" ? u.enPdfUrl : u.examPdfUrl);
+        const name = s === "es" ? u.esPdfName : (s === "en" ? u.enPdfName : u.examPdfName);
+        downloadFileToDevice(`${u.id}_${s}`, url, name, () => renderAulaFolder());
+      }));
+
+      box.querySelectorAll(".au-open-slot").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        const s = b.dataset.openSlot;
+        const url = s === "es" ? u.esPdfUrl : (s === "en" ? u.enPdfUrl : u.examPdfUrl);
+        const name = s === "es" ? u.esPdfName : (s === "en" ? u.enPdfName : u.examPdfName);
+        openSavedPdf(url, name);
+      }));
+
+      box.querySelectorAll(".au-upload-media").forEach(inp => inp.addEventListener("change", async () => {
+        const f = inp.files[0]; if (!f) return;
+        const u = units.find(x => x.id === inp.dataset.unit); if (!u) return;
+        showToast("Uploading media...");
+        const dataUrl = await readFileAsDataUrl(f);
+        if (inp.dataset.media === "audio") { u.audios = u.audios || []; u.audios.push({ name: f.name, dataUrl }); }
+        else { u.videos = u.videos || []; u.videos.push({ name: f.name, dataUrl }); }
+        saveState(); renderAulaFolder(); pushCloud(true);
+        showToast("Media uploaded!");
+      }));
+
+      box.querySelectorAll(".au-link-audio").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        const link = prompt("Paste Google Drive Audio link (set Drive access to Anyone with the link):");
+        if (!link || !link.trim()) return;
+        const name = prompt("Audio title (e.g. Track 1 - Diálogo):", "Unit Audio") || "Unit Audio";
+        u.audios = u.audios || [];
+        u.audios.push({ name: name.trim(), driveUrl: link.trim() });
+        saveState(); renderAulaFolder(); pushCloud(true);
+        showToast("Drive audio link saved!");
+      }));
+
+      box.querySelectorAll(".au-add-dvid").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.addDvid); if (!u) return;
+        const link = prompt("Paste Google Drive Video link (set Drive access to Anyone with the link):");
+        if (!link || !link.trim()) return;
+        const name = prompt("Video title (e.g. Unidad 5 Vídeo):", "Unit Video") || "Unit Video";
+        u.videos = u.videos || [];
+        u.videos.push({ name: name.trim(), driveUrl: link.trim() });
+        saveState(); renderAulaFolder(); pushCloud(true);
+        showToast("Drive video link saved!");
+      }));
+
+      box.querySelectorAll(".au-add-yt").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.addYt); if (!u) return;
+        const yt = prompt("Paste YouTube video URL:");
+        if (!yt) return;
+        const name = prompt("Video title:", "YouTube Video") || "YouTube Video";
+        u.videos = u.videos || [];
+        u.videos.push({ name: name.trim(), ytUrl: yt.trim() });
+        saveState(); renderAulaFolder(); pushCloud(true);
+      }));
+
+      box.querySelectorAll(".au-dl-audio").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        const a = (u.audios || [])[Number(b.dataset.dlAudio)];
+        if (a) downloadFileToDevice(`aud_${u.id}_${b.dataset.dlAudio}`, a.driveUrl || a.dataUrl, a.name);
+      }));
+      box.querySelectorAll(".au-del-audio").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        u.audios.splice(Number(b.dataset.delAudio), 1);
+        saveState(); renderAulaFolder(); pushCloud(true);
+      }));
+      box.querySelectorAll(".au-dl-video").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        const v = (u.videos || [])[Number(b.dataset.dlVideo)];
+        if (v && (v.driveUrl || v.dataUrl)) downloadFileToDevice(`vid_${u.id}_${b.dataset.dlVideo}`, v.driveUrl || v.dataUrl, v.name);
+      }));
+      box.querySelectorAll(".au-del-video").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.unit); if (!u) return;
+        u.videos.splice(Number(b.dataset.delVideo), 1);
+        saveState(); renderAulaFolder(); pushCloud(true);
+      }));
+
+      box.querySelectorAll(".au-ai-quiz").forEach(b => b.addEventListener("click", () => {
+        const u = units.find(x => x.id === b.dataset.aiUquiz);
+        if (u) openAiChapterExam(book, u);
+      }));
+    }
+
+    // =========================================================================
+    // 7. TIEMPOS VERBALES (LIST OF ALL TENSES WITH ADMIN UPLOAD PER TENSE)
+    // =========================================================================
+    function renderTiemposFolder() {
+      const box = document.getElementById("folder-content");
+      const admin = isAdmin();
+
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">Tiempos Verbales</h2>
+            <p class="text-xs text-[#64748B]">Tap any Spanish tense to view, download, or open its uploaded PDFs &amp; guides.</p>
+          </div>
+          ${admin ? `<button id="tv-add-tense-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigoDeep text-gold-light text-xs font-bold">+ Add Tense</button>` : ""}
+        </div>
+
+        <div class="space-y-2.5">
+          ${state.tenses.map(t => {
+            const isOpen = state.openTenseId === t.id;
+            const items = t.items || [];
+            return `
+              <div class="bg-white rounded-2xl border ${isOpen ? "border-crimson/50 shadow-md" : "border-[#E2E8F0] shadow-sm"} overflow-hidden">
+                <div class="p-4 flex items-center justify-between gap-3 cursor-pointer tv-toggle hover:bg-ivory/60" data-tense="${esc(t.id)}">
+                  <div class="min-w-0">
+                    <h4 class="font-sans tracking-tight text-base sm:text-lg font-bold text-indigoDeep">${esc(t.name)}</h4>
+                    <p class="text-xs text-[#64748B] truncate">${esc(t.desc || "")}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full bg-parchment text-indigoDeep text-[11px] font-bold">${items.length} file${items.length === 1 ? "" : "s"}</span>
+                    <i data-lucide="${isOpen ? "chevron-up" : "chevron-down"}" class="w-4 h-4 text-indigoDeep"></i>
+                  </div>
+                </div>
+                ${isOpen ? `
+                  <div class="border-t border-[#E2E8F0] bg-ivory/50 p-4 space-y-3 animate-in">
+                    ${admin ? `
+                      <form class="tv-upload-form flex flex-wrap items-center gap-2 bg-white p-3 rounded-xl border border-gold/40" data-tense="${esc(t.id)}">
+                        <input type="text" name="title" required placeholder="File title (e.g. Regular & Irregular Rules)" class="flex-1 min-w-[150px] px-3 py-2 rounded-lg border border-[#E2E8F0] bg-ivory text-xs" />
+                        <input type="url" name="link" placeholder="Attach Google Drive Link (Recommended — saves 1 GB DB)" class="flex-1 min-w-[170px] px-3 py-2 rounded-lg border border-[#E2E8F0] bg-ivory text-xs" />
+                        <input type="file" name="file" accept=".pdf,application/pdf" class="text-xs" />
+                        <button type="submit" class="px-3.5 py-2 rounded-lg bg-crimson text-white text-xs font-bold">Save PDF / Link</button>
+                      </form>
+                    ` : ""}
+                    ${items.length === 0 ? `<p class="text-xs text-[#64748B]">No files uploaded for ${esc(t.name)} yet.</p>` : items.map(p => `
+                      <div class="bg-white rounded-xl border border-[#E2E8F0] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="font-bold text-sm text-indigoDeep truncate">${esc(p.title)}</div>
+                          <div class="text-[11px] text-[#64748B]">${esc(p.fileName)} · ${esc(p.sizeLabel || "")}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-tense="${esc(t.id)}" data-pid="${esc(p.id)}" class="tv-dl-pdf px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="${downloadedPdfIds.has(p.id) ? "check-circle-2" : "download"}" class="w-3.5 h-3.5"></i> ${downloadedPdfIds.has(p.id) ? "Downloaded" : "Download PDF"}</button>
+                          <button type="button" data-tense="${esc(t.id)}" data-pid="${esc(p.id)}" class="tv-open-pdf px-3 py-1.5 rounded-lg bg-indigoDeep text-white text-xs font-bold inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-gold-light"></i> Open PDF</button>
+                          ${admin ? `<button type="button" data-tense="${esc(t.id)}" data-pid="${esc(p.id)}" class="tv-del-pdf p-1.5 rounded-lg bg-rose-50 text-[#DC2626]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      const addBtn = document.getElementById("tv-add-tense-btn");
+      if (addBtn) addBtn.addEventListener("click", () => {
+        const name = prompt("Enter tense name (e.g. Futuro Perfecto):");
+        if (!name || !name.trim()) return;
+        state.tenses.push({ id: "t_" + Date.now().toString(36), name: name.trim(), desc: "Custom tense section", items: [] });
+        saveState(); updateHeaderAndCounts(); renderTiemposFolder(); pushCloud(true);
+      });
+
+      box.querySelectorAll(".tv-toggle").forEach(el => el.addEventListener("click", () => {
+        const id = el.dataset.tense;
+        state.openTenseId = state.openTenseId === id ? null : id;
+        renderTiemposFolder();
+        if (window.lucide) lucide.createIcons();
+      }));
+
+      box.querySelectorAll(".tv-upload-form").forEach(form => form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const t = state.tenses.find(x => x.id === form.dataset.tense);
+        const title = form.querySelector('input[name="title"]').value.trim();
+        const link = form.querySelector('input[name="link"]').value.trim();
+        const f = form.querySelector('input[name="file"]').files[0];
+        if (!t || (!f && !link)) { showToast("Choose a PDF file or paste a Google Drive link.", "err"); return; }
+        t.items = t.items || [];
+        if (link) {
+          t.items.unshift({ id: "tp_" + Date.now().toString(36), title, fileName: `${title}.pdf`, sizeLabel: "Google Drive", pdfDataUrl: link, pdfText: "" });
+        } else {
+          showToast("Uploading PDF...");
+          const dataUrl = await readFileAsDataUrl(f);
+          const pdfText = await extractPdfText(dataUrl);
+          t.items.unshift({ id: "tp_" + Date.now().toString(36), title, fileName: f.name, sizeLabel: formatSize(f.size), pdfDataUrl: dataUrl, pdfText });
+        }
+        saveState(); updateHeaderAndCounts(); renderTiemposFolder(); pushCloud(true);
+        showToast("Saved!");
+      }));
+
+      box.querySelectorAll(".tv-dl-pdf").forEach(b => b.addEventListener("click", () => {
+        const t = state.tenses.find(x => x.id === b.dataset.tense);
+        const p = (t?.items || []).find(x => x.id === b.dataset.pid);
+        if (p) downloadFileToDevice(p.id, p.pdfDataUrl, p.fileName, () => renderTiemposFolder());
+      }));
+      box.querySelectorAll(".tv-open-pdf").forEach(b => b.addEventListener("click", () => {
+        const t = state.tenses.find(x => x.id === b.dataset.tense);
+        const p = (t?.items || []).find(x => x.id === b.dataset.pid);
+        if (p) openSavedPdf(p.pdfDataUrl, p.fileName);
+      }));
+      box.querySelectorAll(".tv-del-pdf").forEach(b => b.addEventListener("click", () => {
+        const t = state.tenses.find(x => x.id === b.dataset.tense);
+        if (!t) return;
+        t.items = (t.items || []).filter(x => x.id !== b.dataset.pid);
+        saveState(); updateHeaderAndCounts(); renderTiemposFolder(); pushCloud(true);
+      }));
+    }
+
+    // =========================================================================
+    // 8. GENERIC FOLDERS (CONECTORES, MARCADORES, RULES, VERBS, VOCAB, DICT, OTROS)
+    // =========================================================================
+    function renderGenericFolder(folderKey) {
+      const box = document.getElementById("folder-content");
+      const meta = FOLDER_META[folderKey];
+      const admin = isAdmin();
+      const pdfs = state[meta.arr] || [];
+      const cards = state.cards.filter(c => c.deck === folderKey);
+
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5">
+          <h2 class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">${esc(meta.title)}</h2>
+          <p class="text-xs text-[#64748B] mt-1">${esc(meta.sub)}</p>
+        </div>
+
+        ${admin ? `
+          <form id="gf-pdf-form" class="bg-white rounded-2xl border border-gold/40 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-crimson">Admin: Add PDF or Google Drive Link to ${esc(meta.title)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="gf-title" type="text" required placeholder="Title (e.g. Bilingual Dictionary / Novel)" class="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs" />
+              <input id="gf-tag" type="text" placeholder="Tag / Category (optional)" class="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs" />
+              <input id="gf-link" type="url" placeholder="Attach Google Drive Link (Recommended — saves 1 GB DB)" class="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-ivory text-xs" />
+              <input id="gf-file" type="file" accept=".pdf,application/pdf" class="px-2 py-1.5 rounded-xl border border-[#E2E8F0] bg-ivory text-xs" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold">Save PDF / Drive Link</button>
+          </form>
+        ` : ""}
+
+        <div class="space-y-3">
+          ${pdfs.length === 0 && cards.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-[#CBD5E1] p-8 text-center text-sm text-[#64748B]">
+              No files uploaded in <strong>${esc(meta.title)}</strong> yet.
+            </div>
+          ` : pdfs.map(p => `
+            <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-crimson-light text-crimson flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                  ${p.tag ? `<span class="px-2 py-0.5 rounded-full bg-indigoDeep text-gold-light text-[10px] font-bold uppercase">${esc(p.tag)}</span>` : ""}
+                  <h4 class="font-sans tracking-tight text-base font-bold text-indigoDeep mt-0.5 truncate">${esc(p.title)}</h4>
+                  <p class="text-xs text-[#64748B] truncate">${esc(p.fileName)} · ${esc(p.sizeLabel || "")}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button data-dl-gpdf="${esc(p.id)}" type="button" class="gf-dl-pdf px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="${downloadedPdfIds.has(p.id) ? "check-circle-2" : "download"}" class="w-3.5 h-3.5"></i> ${downloadedPdfIds.has(p.id) ? "Downloaded" : "Download PDF"}</button>
+                <button data-open-gpdf="${esc(p.id)}" type="button" class="gf-open-pdf px-3.5 py-2 rounded-xl bg-indigoDeep hover:bg-indigoDeep/90 text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="book-open" class="w-3.5 h-3.5 text-gold-light"></i> Open PDF</button>
+                ${admin ? `<button data-del-gpdf="${esc(p.id)}" type="button" class="gf-del-pdf p-2 rounded-xl border border-rose-200 bg-rose-50 text-[#DC2626]"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      const form = document.getElementById("gf-pdf-form");
+      if (form) form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const title = document.getElementById("gf-title").value.trim();
+        const tag = document.getElementById("gf-tag").value.trim();
+        const link = document.getElementById("gf-link").value.trim();
+        const f = document.getElementById("gf-file").files[0];
+        if (!f && !link) { showToast("Choose a PDF file or paste a Google Drive link.", "err"); return; }
+        if (link) {
+          state[meta.arr].unshift({ id: "p_" + Date.now().toString(36), title, tag, fileName: `${title}.pdf`, sizeLabel: "Google Drive", pdfDataUrl: link, pdfText: "" });
+        } else {
+          showToast("Uploading PDF...");
+          const dataUrl = await readFileAsDataUrl(f);
+          const pdfText = await extractPdfText(dataUrl);
+          state[meta.arr].unshift({ id: "p_" + Date.now().toString(36), title, tag, fileName: f.name, sizeLabel: formatSize(f.size), pdfDataUrl: dataUrl, pdfText });
+        }
+        saveState(); updateHeaderAndCounts(); renderGenericFolder(folderKey); pushCloud(true);
+        showToast("Saved!");
+      });
+
+      box.querySelectorAll(".gf-dl-pdf").forEach(b => b.addEventListener("click", () => {
+        const p = pdfs.find(x => x.id === b.dataset.dlGpdf);
+        if (p) downloadFileToDevice(p.id, p.pdfDataUrl, p.fileName, () => renderGenericFolder(folderKey));
+      }));
+      box.querySelectorAll(".gf-open-pdf").forEach(b => b.addEventListener("click", () => {
+        const p = pdfs.find(x => x.id === b.dataset.openGpdf);
+        if (p) openSavedPdf(p.pdfDataUrl, p.fileName);
+      }));
+      box.querySelectorAll(".gf-del-pdf").forEach(b => b.addEventListener("click", () => {
+        state[meta.arr] = pdfs.filter(x => x.id !== b.dataset.delGpdf);
+        saveState(); updateHeaderAndCounts(); renderGenericFolder(folderKey); pushCloud(true);
+      }));
+    }
+
+    function renderFolderView() {
+      const k = state.activeFolder;
+      const backBtn = document.getElementById("folder-back-btn");
+      const backLabel = document.getElementById("folder-back-label");
+      const parent = k === "aula" ? "library" : (k === "tiempos" ? "gramatica" : (FOLDER_META[k]?.parent || "library"));
+      backLabel.textContent = parent === "gramatica" ? "Back to Gramática" : "Back to Library";
+      backBtn.onclick = () => navigate(parent);
+
+      document.getElementById("folder-tab-materials").className = `px-3 py-1.5 rounded-lg text-xs font-bold ${state.folderSubTab === "materials" ? "bg-white text-crimson shadow-sm" : "text-[#475569]"}`;
+      document.getElementById("folder-tab-quiz").className = `px-3 py-1.5 rounded-lg text-xs font-bold ${state.folderSubTab === "quiz" ? "bg-white text-crimson shadow-sm" : "text-[#475569]"}`;
+
+      if (state.folderSubTab === "quiz") {
+        renderFolderBuiltInQuiz(k);
+      } else if (k === "aula") {
+        renderAulaFolder();
+      } else if (k === "tiempos") {
+        renderTiemposFolder();
+      } else {
+        renderGenericFolder(k);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. GROQ AI QUIZ GENERATOR (DIFFERENT SETS EVERY TIME) + FOLDER QUIZ
+    // =========================================================================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    async function generateQuizSet({ topic, source, level, count }) {
+      state.quizSetNum += 1;
+      const seed = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const avoid = state.quizSeenPrompts.slice(-24).join(" | ");
+      const { textContext } = collectUploadedContext(topic || source);
+
+      const prompt = `Generate a FRESH, UNIQUE Set #${state.quizSetNum} (seed ${seed}) of ${count} multiple-choice Spanish practice questions.
+Topic: "${topic || source}" | Level: ${level}.
+${textContext ? `Use this uploaded course material where relevant:\n${textContext.slice(0, 3500)}\n` : ""}
+${avoid ? `CRITICAL: Do NOT repeat any of these previously asked questions: ${avoid}\n` : ""}
+Return ONLY a valid JSON array (no markdown fences, no commentary):
+[{"tag":"...","prompt":"...","answer":"...","options":["...","...","...","..."]}]`;
+
+      const raw = await callGroqAI(prompt);
+      if (raw) {
+        try {
+          const start = raw.indexOf("[");
+          const end = raw.lastIndexOf("]");
+          if (start >= 0 && end > start) {
+            const parsed = JSON.parse(raw.slice(start, end + 1));
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              const qs = parsed.slice(0, count).map(q => ({
+                tag: q.tag || topic || source,
+                prompt: q.prompt,
+                answer: q.answer,
+                options: shuffle(Array.isArray(q.options) && q.options.length >= 2 ? q.options : [q.answer, "opción A", "opción B", "opción C"])
+              }));
+              qs.forEach(q => state.quizSeenPrompts.push(q.prompt));
+              return { questions: qs, poweredBy: "Groq AI" };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Smart non-repeating shuffled fallback
+      const unseen = FALLBACK_QUIZ_POOL.filter(q => !state.quizSeenPrompts.includes(q.prompt));
+      const pool = unseen.length >= count ? unseen : FALLBACK_QUIZ_POOL;
+      const picked = shuffle(pool).slice(0, Math.min(count, pool.length)).map(q => ({
+        ...q,
+        options: shuffle(q.options)
+      }));
+      picked.forEach(q => state.quizSeenPrompts.push(q.prompt));
+      if (state.quizSeenPrompts.length > 40) state.quizSeenPrompts = state.quizSeenPrompts.slice(-20);
+      return { questions: picked, poweredBy: "Smart Built-in" };
+    }
+
+    async function startMainQuiz(isRandom = false) {
+      const stage = document.getElementById("qz-stage");
+      const topic = isRandom ? "Random Full Spanish Syllabus" : document.getElementById("qz-topic-input").value.trim();
+      const source = isRandom ? "all" : document.getElementById("qz-source-select").value;
+      const level = document.getElementById("qz-level-select").value;
+      const count = Number(document.getElementById("qz-count-select").value) || 8;
+
+      stage.innerHTML = `<div class="p-6 rounded-2xl bg-ivory border border-[#E2E8F0] text-center space-y-2"><i data-lucide="loader-2" class="w-6 h-6 animate-spin text-crimson mx-auto"></i><p class="text-xs font-bold text-indigoDeep">Generating a brand-new Quiz Set #${state.quizSetNum + 1} with Groq AI...</p></div>`;
+      if (window.lucide) lucide.createIcons();
+
+      const { questions, poweredBy } = await generateQuizSet({ topic, source, level, count });
+      state.quizDeck = questions;
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      document.getElementById("qz-set-badge").textContent = `Set #${state.quizSetNum} · ${poweredBy}`;
+      renderQuizStage();
+    }
+
+    function renderQuizStage() {
+      const stage = document.getElementById("qz-stage");
+      if (!state.quizDeck.length) {
+        stage.innerHTML = `<div class="p-6 rounded-2xl bg-ivory border border-dashed border-[#CBD5E1] text-center text-xs text-[#64748B]">Enter any topic above and tap <strong>Generate AI Quiz (New Set)</strong> to begin!</div>`;
+        return;
+      }
+      if (state.quizIdx >= state.quizDeck.length) {
+        const pct = Math.round((state.quizScore / state.quizDeck.length) * 100);
+        stage.innerHTML = `
+          <div class="p-6 rounded-2xl bg-ivory border border-gold/40 text-center space-y-3">
+            <div class="text-3xl font-sans tracking-tight font-bold text-indigoDeep">${state.quizScore} / ${state.quizDeck.length} (${pct}%)</div>
+            <p class="text-xs text-[#475569]">Set #${state.quizSetNum} complete! Tap below for a brand-new set of different questions.</p>
+            <button id="qz-next-set-btn" type="button" class="px-5 py-2.5 rounded-xl bg-crimson text-white text-xs font-bold">Generate New Set #${state.quizSetNum + 1} →</button>
+          </div>
+        `;
+        document.getElementById("qz-next-set-btn").addEventListener("click", () => startMainQuiz(false));
+        return;
+      }
+
+      const q = state.quizDeck[state.quizIdx];
+      const qPct = Math.round(((state.quizIdx + 1) / state.quizDeck.length) * 100);
+      stage.innerHTML = `
+        <div class="p-5 sm:p-6 rounded-xl bg-white border border-[#E2E8F0] shadow-sm space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#B45309] font-bold">${esc(q.tag)}</span>
+              <span class="font-bold text-[#64748B]">Question ${state.quizIdx + 1} / ${state.quizDeck.length} · Score: <span class="text-[#0F766E]">${state.quizScore}</span></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
+              <div class="h-full rounded-full bg-[#0F766E] transition-all duration-300" style="width:${qPct}%"></div>
+            </div>
+          </div>
+          <h3 class="font-sans tracking-tight text-lg sm:text-xl font-bold text-[#172554]">${esc(q.prompt)}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map(opt => `<button type="button" data-opt="${esc(opt)}" class="qz-opt-btn text-left px-4 py-3 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#0F766E] hover:bg-[#F0FDFA] text-sm font-semibold text-[#0F172A] transition-all">${esc(opt)}</button>`).join("")}
+          </div>
+          <div id="qz-feedback" class="hidden text-xs font-bold"></div>
+        </div>
+      `;
+
+      stage.querySelectorAll(".qz-opt-btn").forEach(btn => btn.addEventListener("click", () => {
+        if (state.quizAnswered) return;
+        state.quizAnswered = true;
+        btn.className = "qz-opt-btn text-left px-4 py-3 rounded-xl bg-[#F0FDFA] border-2 border-[#0F766E] text-sm font-bold text-[#0F766E]";
+        const chosen = btn.dataset.opt;
+        const ok = chosen === q.answer;
+        if (ok) state.quizScore++;
+        stage.querySelectorAll(".qz-opt-btn").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.opt === q.answer) b.className = "qz-opt-btn text-left px-4 py-3 rounded-xl bg-[#DCFCE7] border-2 border-[#15803D] text-sm font-bold text-[#15803D]";
+          else if (b === btn && !ok) b.className = "qz-opt-btn text-left px-4 py-3 rounded-xl bg-[#FEE2E2] border-2 border-[#DC2626] text-sm font-bold text-[#DC2626]";
+        });
+        const fb = document.getElementById("qz-feedback");
+        fb.classList.remove("hidden");
+        fb.className = `flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] text-xs font-bold`;
+        fb.innerHTML = `<span class="px-3 py-1.5 rounded-lg ${ok ? "bg-[#DCFCE7] text-[#15803D]" : "bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40"}">${ok ? "Correct!" : `Hint / Answer: ${esc(q.answer)}`}</span><button id="qz-next-q" type="button" class="px-4 py-2 rounded-lg bg-[#172554] hover:bg-[#1E3A8A] text-white text-xs font-bold">Next →</button>`;
+        document.getElementById("qz-next-q").addEventListener("click", () => {
+          state.quizIdx++;
+          state.quizAnswered = false;
+          renderQuizStage();
+        });
+      }));
+    }
+
+    async function openAiChapterExam(book, unit) {
+      const modal = document.getElementById("ai-chapter-quiz-modal");
+      document.getElementById("acq-title").textContent = `${book.title} · ${unit.unitNum}: ${unit.title}`;
+      document.getElementById("acq-subtitle").textContent = "Interactive Groq AI Examen Autocorregible";
+      const body = document.getElementById("acq-body");
+      modal.classList.remove("hidden");
+      body.innerHTML = `<div class="py-8 text-center space-y-2"><i data-lucide="loader-2" class="w-6 h-6 animate-spin text-crimson mx-auto"></i><p class="text-xs font-bold text-indigoDeep">Generating fresh exam set for ${esc(unit.unitNum)}...</p></div>`;
+      if (window.lucide) lucide.createIcons();
+
+      const { questions } = await generateQuizSet({ topic: `${book.title} (${book.level}) ${unit.unitNum} ${unit.title}`, source: "aula", level: book.level || "Mixed", count: 6 });
+      let idx = 0, score = 0, answered = false;
+
+      function draw() {
+        if (idx >= questions.length) {
+          body.innerHTML = `
+            <div class="p-6 rounded-2xl bg-white border border-gold/40 text-center space-y-3">
+              <div class="font-sans tracking-tight text-3xl font-bold text-indigoDeep">${score} / ${questions.length}</div>
+              <p class="text-xs text-[#64748B]">Examen Autocorregible complete!</p>
+              <button id="acq-regen" type="button" class="px-4 py-2.5 rounded-xl bg-crimson text-white text-xs font-bold">Generate New Set →</button>
+            </div>
+          `;
+          document.getElementById("acq-regen").addEventListener("click", () => openAiChapterExam(book, unit));
+          return;
+        }
+        const q = questions[idx];
+        body.innerHTML = `
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] p-4 space-y-3">
+            <div class="text-xs font-bold text-[#64748B]">Question ${idx + 1} / ${questions.length} · Score: ${score}</div>
+            <div class="font-sans tracking-tight text-lg font-bold text-indigoDeep">${esc(q.prompt)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.options.map(o => `<button type="button" data-o="${esc(o)}" class="acq-opt text-left px-3.5 py-2.5 rounded-xl bg-ivory border border-[#E2E8F0] hover:border-crimson text-sm font-semibold text-indigoDeep">${esc(o)}</button>`).join("")}
+            </div>
+            <div id="acq-fb" class="hidden"></div>
+          </div>
+        `;
+        body.querySelectorAll(".acq-opt").forEach(btn => btn.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          const ok = btn.dataset.o === q.answer;
+          if (ok) score++;
+          body.querySelectorAll(".acq-opt").forEach(b => {
+            b.disabled = true;
+            if (b.dataset.o === q.answer) b.className = "acq-opt text-left px-3.5 py-2.5 rounded-xl bg-[#DCFCE7] border-2 border-[#15803D] text-sm font-bold text-[#15803D]";
+            else if (b === btn && !ok) b.className = "acq-opt text-left px-3.5 py-2.5 rounded-xl bg-[#FEE2E2] border-2 border-[#DC2626] text-sm font-bold text-[#DC2626]";
+          });
+          const fb = document.getElementById("acq-fb");
+          fb.className = "flex items-center justify-between pt-2 text-xs font-bold " + (ok ? "text-[#15803D]" : "text-[#DC2626]");
+          fb.innerHTML = `<span>${ok ? "Correct!" : `Answer: ${esc(q.answer)}`}</span><button id="acq-next" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigoDeep text-white">Next →</button>`;
+          document.getElementById("acq-next").addEventListener("click", () => { idx++; answered = false; draw(); });
+        }));
+      }
+      draw();
+    }
+
+    async function renderFolderBuiltInQuiz(folderKey) {
+      const box = document.getElementById("folder-content");
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-sans tracking-tight text-xl font-bold text-indigoDeep">Built-in Practice Quiz</h3>
+            <button id="fq-new-btn" type="button" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold">New Set</button>
+          </div>
+          <div id="fq-body"></div>
+        </div>
+      `;
+      async function loadFq() {
+        const fb = document.getElementById("fq-body");
+        fb.innerHTML = `<div class="py-6 text-center text-xs text-[#64748B]">Generating fresh questions...</div>`;
+        const { questions } = await generateQuizSet({ topic: folderKey, source: folderKey, level: "Mixed", count: 6 });
+        state.fqDeck = questions; state.fqIdx = 0; state.fqScore = 0; state.fqAnswered = false;
+        drawFq();
+      }
+      function drawFq() {
+        const fb = document.getElementById("fq-body");
+        if (state.fqIdx >= state.fqDeck.length) {
+          fb.innerHTML = `<div class="p-5 rounded-xl bg-ivory text-center space-y-2"><div class="font-sans tracking-tight text-2xl font-bold text-indigoDeep">${state.fqScore} / ${state.fqDeck.length}</div><button id="fq-again" type="button" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold">Try New Set</button></div>`;
+          document.getElementById("fq-again").addEventListener("click", loadFq);
+          return;
+        }
+        const q = state.fqDeck[state.fqIdx];
+        fb.innerHTML = `
+          <div class="p-4 rounded-xl bg-ivory border border-[#E2E8F0] space-y-3">
+            <div class="text-xs font-bold text-[#64748B]">Q ${state.fqIdx + 1}/${state.fqDeck.length} · Score ${state.fqScore}</div>
+            <div class="font-sans tracking-tight text-lg font-bold text-indigoDeep">${esc(q.prompt)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.options.map(o => `<button type="button" data-o="${esc(o)}" class="fq-opt text-left px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-sm font-semibold text-indigoDeep">${esc(o)}</button>`).join("")}
+            </div>
+            <div id="fq-msg" class="hidden"></div>
+          </div>
+        `;
+        fb.querySelectorAll(".fq-opt").forEach(b => b.addEventListener("click", () => {
+          if (state.fqAnswered) return;
+          state.fqAnswered = true;
+          const ok = b.dataset.o === q.answer;
+          if (ok) state.fqScore++;
+          fb.querySelectorAll(".fq-opt").forEach(x => {
+            x.disabled = true;
+            if (x.dataset.o === q.answer) x.className = "fq-opt text-left px-3.5 py-2.5 rounded-xl bg-[#DCFCE7] border-2 border-[#15803D] text-sm font-bold text-[#15803D]";
+          });
+          const m = document.getElementById("fq-msg");
+          m.className = "flex items-center justify-between pt-2 text-xs font-bold " + (ok ? "text-[#15803D]" : "text-[#DC2626]");
+          m.innerHTML = `<span>${ok ? "Correct!" : `Answer: ${esc(q.answer)}`}</span><button id="fq-next" type="button" class="px-3 py-1.5 rounded-lg bg-indigoDeep text-white">Next →</button>`;
+          document.getElementById("fq-next").addEventListener("click", () => { state.fqIdx++; state.fqAnswered = false; drawFq(); });
+        }));
+      }
+      document.getElementById("fq-new-btn").addEventListener("click", loadFq);
+      loadFq();
+    }
+
+    // =========================================================================
+    // 10. FLASHCARDS + QUIZ VIEW + ADMIN USERS VIEW
+    // =========================================================================
+    function renderQuizView() {
+      document.getElementById("quiz-subtab-quiz").className = `px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.quizSubTab === "quiz" ? "bg-white text-crimson shadow-sm" : "text-[#475569]"}`;
+      document.getElementById("quiz-subtab-fc").className = `px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.quizSubTab === "fc" ? "bg-white text-crimson shadow-sm" : "text-[#475569]"}`;
+      document.getElementById("quiz-studio-panel").classList.toggle("hidden", state.quizSubTab !== "quiz");
+      document.getElementById("quiz-flashcards-panel").classList.toggle("hidden", state.quizSubTab !== "fc");
+      if (state.quizSubTab === "quiz") renderQuizStage();
+      else renderFlashcardsStage();
+    }
+
+    function renderFlashcardsStage() {
+      const stage = document.getElementById("fc-stage");
+      const deck = document.getElementById("fc-deck-select").value;
+      const pool = deck === "ai" ? state.aiFlashcards : (deck === "all" ? [...state.aiFlashcards, ...state.cards] : state.cards.filter(c => c.deck === deck));
+      if (!pool.length) {
+        stage.innerHTML = `<div class="p-6 rounded-2xl bg-ivory border border-dashed border-[#CBD5E1] text-center text-xs text-[#64748B]">Type any Spanish topic above and tap <strong>Generate AI Cards</strong> to create instant flashcards!</div>`;
+        return;
+      }
+      const card = pool[state.fcIndex % pool.length];
+      stage.innerHTML = `
+        <div class="max-w-md mx-auto space-y-3">
+          <div id="fc-card-box" class="perspective-1000 cursor-pointer h-52">
+            <div class="preserve-3d relative w-full h-full ${state.fcFlipped ? "card-flipped" : ""}">
+              <div class="backface-hidden absolute inset-0 rounded-2xl bg-[#172554] text-white p-6 flex flex-col items-center justify-center text-center shadow-md">
+                <span class="text-[10px] uppercase tracking-wider text-gold-light font-bold mb-2">Tap to Flip · ${(state.fcIndex % pool.length) + 1}/${pool.length}</span>
+                <div class="font-sans tracking-tight text-2xl font-bold">${esc(card.front)}</div>
+              </div>
+              <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-ivory border-2 border-crimson text-indigoDeep p-6 flex flex-col items-center justify-center text-center shadow-md">
+                <span class="text-[10px] uppercase tracking-wider text-crimson font-bold mb-2">Meaning / Example</span>
+                <div class="font-sans tracking-tight text-xl font-bold">${esc(card.back)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <button id="fc-prev" type="button" class="px-4 py-2 rounded-xl bg-parchment text-indigoDeep text-xs font-bold">← Prev</button>
+            <button id="fc-next" type="button" class="px-4 py-2 rounded-xl bg-indigoDeep text-white text-xs font-bold">Next →</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("fc-card-box").addEventListener("click", () => { state.fcFlipped = !state.fcFlipped; renderFlashcardsStage(); });
+      document.getElementById("fc-prev").addEventListener("click", () => { state.fcIndex = (state.fcIndex - 1 + pool.length) % pool.length; state.fcFlipped = false; renderFlashcardsStage(); });
+      document.getElementById("fc-next").addEventListener("click", () => { state.fcIndex = (state.fcIndex + 1) % pool.length; state.fcFlipped = false; renderFlashcardsStage(); });
+    }
+
+    async function generateAiFlashcards() {
+      const topic = document.getElementById("fc-topic-input").value.trim() || "Common Spanish B1 verbs and phrases";
+      const stage = document.getElementById("fc-stage");
+      stage.innerHTML = `<div class="p-6 text-center text-xs font-bold text-indigoDeep">Generating fresh Groq AI flashcards for "${esc(topic)}"...</div>`;
+      const raw = await callGroqAI(`Create 8 unique Spanish study flashcards for topic "${topic}". Return ONLY a valid JSON array: [{"front":"Spanish phrase","back":"English meaning + short example"}]`);
+      let cards = null;
+      if (raw) {
+        try {
+          const s = raw.indexOf("["), e = raw.lastIndexOf("]");
+          if (s >= 0 && e > s) cards = JSON.parse(raw.slice(s, e + 1));
+        } catch (err) {}
+      }
+      if (!Array.isArray(cards) || !cards.length) {
+        cards = [
+          { front: "Sin embargo", back: "However — Quería ir, sin embargo llovió." },
+          { front: "Aprovechar", back: "To take advantage of — Aprovecha el tiempo." },
+          { front: "Darse cuenta", back: "To realize — Me di cuenta tarde." },
+          { front: "Por lo tanto", back: "Therefore — Estudió mucho, por lo tanto aprobó." },
+          { front: "Todavía no", back: "Not yet — Todavía no he comido." }
+        ];
+      }
+      state.aiFlashcards = cards;
+      document.getElementById("fc-deck-select").value = "ai";
+      state.fcIndex = 0; state.fcFlipped = false;
+      renderFlashcardsStage();
+    }
+
+    function renderUsersView() {
+      const box = document.getElementById("users-list-box");
+      document.getElementById("users-total-pill").textContent = `${state.usersLog.length} User${state.usersLog.length === 1 ? "" : "s"}`;
+      if (!isAdmin()) {
+        box.innerHTML = `<p class="text-sm text-[#DC2626] font-semibold">Admin access required.</p>`;
+        return;
+      }
+      if (!state.usersLog.length) {
+        box.innerHTML = `<p class="text-sm text-[#64748B]">No users have logged in yet.</p>`;
+        return;
+      }
+      box.innerHTML = state.usersLog.map(u => `
+        <div class="p-3.5 rounded-xl bg-ivory border border-[#E2E8F0] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full ${u.role === "admin" ? "bg-crimson text-white" : "bg-indigoDeep text-gold-light"} flex items-center justify-center font-bold text-sm shrink-0">
+              ${esc((u.name || "U").charAt(0).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-indigoDeep truncate">${esc(u.name)} ${u.email ? `<span class="font-normal text-xs text-[#64748B]">(${esc(u.email)})</span>` : ""}</div>
+              <div class="text-[11px] text-[#64748B]">${esc(u.device || "Browser")} · Login: ${esc(u.lastSeen || "")}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === "admin" ? "bg-gold-light text-indigoDeep" : "bg-emerald-100 text-emerald-800"}">${esc(u.role)}</span>
+            ${u.role !== "admin" ? `<button type="button" data-remove-user="${esc(u.key)}" class="adm-remove-user px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#DC2626] text-[11px] font-bold">Remove</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+      box.querySelectorAll(".adm-remove-user").forEach(btn => btn.addEventListener("click", () => {
+        if (btn.dataset.armed === "1") {
+          removeUserAccount(btn.dataset.removeUser);
+        } else {
+          btn.dataset.armed = "1";
+          btn.textContent = "Confirm Remove?";
+          btn.className = "adm-remove-user px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold";
+          setTimeout(() => {
+            if (btn.isConnected && btn.dataset.armed === "1") {
+              btn.dataset.armed = "0";
+              btn.textContent = "Remove";
+              btn.className = "adm-remove-user px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#DC2626] text-[11px] font-bold";
+            }
+          }, 4000);
+        }
+      }));
+    }
+
+    // =========================================================================
+    // 11. INIT & EVENT BINDINGS
+    // =========================================================================
+    async function init() {
+      await loadState();
+      const session = loadSession();
+      if (session) {
+        state.user = session;
+        recordUserLogin(session);
+      } else {
+        document.getElementById("entry-gate").classList.remove("hidden");
+      }
+
+      // Entry Gate Role Switch + Show/Hide Password
+      document.getElementById("gate-tab-student").addEventListener("click", () => {
+        document.getElementById("gate-student-form").classList.remove("hidden");
+        document.getElementById("gate-admin-form").classList.add("hidden");
+        document.getElementById("gate-tab-admin").classList.remove("hidden");
+        document.getElementById("gate-tab-student").classList.add("hidden");
+        document.getElementById("gate-switch-hint").textContent = "Administrator?";
+        document.getElementById("gate-heading").textContent = "Welcome back";
+        document.getElementById("gate-sub").textContent = "Sign in once — your device stays logged in automatically.";
+      });
+      document.getElementById("gate-tab-admin").addEventListener("click", () => {
+        document.getElementById("gate-admin-form").classList.remove("hidden");
+        document.getElementById("gate-student-form").classList.add("hidden");
+        document.getElementById("gate-tab-student").classList.remove("hidden");
+        document.getElementById("gate-tab-admin").classList.add("hidden");
+        document.getElementById("gate-switch-hint").textContent = "Not an admin?";
+        document.getElementById("gate-heading").textContent = "Admin Access";
+        document.getElementById("gate-sub").textContent = "Enter your administrator password to manage content & users.";
+      });
+      document.querySelectorAll(".pw-eye-btn").forEach(btn => btn.addEventListener("click", () => {
+        const inp = document.getElementById(btn.dataset.togglePw);
+        if (!inp) return;
+        inp.type = inp.type === "password" ? "text" : "password";
+      }));
+      // Restore saved Dark Mode preference
+      try { applyDarkMode(localStorage.getItem("hablaflow_dark_mode") === "1"); } catch (e) {}
+
+      let studentAuthMode = "signup";
+      const stSignupTab = document.getElementById("gate-st-signup-tab");
+      const stSigninTab = document.getElementById("gate-st-signin-tab");
+      const stSubmitBtn = document.getElementById("gate-student-submit");
+      const stErr = document.getElementById("gate-student-error");
+      const stHint = document.getElementById("gate-username-hint");
+
+      stSignupTab.addEventListener("click", () => {
+        studentAuthMode = "signup";
+        stSignupTab.className = "py-2 rounded-lg bg-white text-crimson shadow-sm transition-all";
+        stSigninTab.className = "py-2 rounded-lg text-[#475569] hover:text-indigoDeep transition-all";
+        document.getElementById("gate-heading").textContent = "Create your student account";
+        stHint.classList.remove("hidden");
+        stSubmitBtn.innerHTML = '<span>Create Account &amp; Continue</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        stErr.classList.add("hidden");
+        if (window.lucide) lucide.createIcons();
+      });
+      stSigninTab.addEventListener("click", () => {
+        studentAuthMode = "signin";
+        stSigninTab.className = "py-2 rounded-lg bg-white text-crimson shadow-sm transition-all";
+        stSignupTab.className = "py-2 rounded-lg text-[#475569] hover:text-indigoDeep transition-all";
+        document.getElementById("gate-heading").textContent = "Sign in to HablaFlow";
+        stHint.classList.add("hidden");
+        stSubmitBtn.innerHTML = '<span>Sign In</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        stErr.classList.add("hidden");
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("gate-student-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        stErr.classList.add("hidden");
+        const rawUser = document.getElementById("gate-student-username").value.trim().replace(/^@+/, "").toLowerCase();
+        const pass = document.getElementById("gate-student-pass").value;
+
+        if (!/^[a-z0-9._]{3,24}$/.test(rawUser)) {
+          stErr.textContent = "Username must be 3–24 characters (letters, numbers, _ or . only, no spaces).";
+          stErr.classList.remove("hidden");
+          return;
+        }
+
+        const handle = "@" + rawUser;
+        const accKey = safeFbKey(rawUser);
+        const base = state.cloudDbUrl ? state.cloudDbUrl.replace(/\/+$/, "") : "";
+        let localAccs = {};
+        try { localAccs = JSON.parse(localStorage.getItem("hablaflow_accounts") || "{}"); } catch (err) {}
+
+        let existing = localAccs[accKey] || null;
+        if (base) {
+          try {
+            const res = await fetch(`${base}/hablaflow_v6/accounts/${accKey}.json`, { cache: "no-store" });
+            if (res.ok) {
+              const cloudAcc = await res.json();
+              if (cloudAcc && cloudAcc.username) existing = cloudAcc;
+            }
+          } catch (err) {}
+        }
+
+        if (studentAuthMode === "signup") {
+          if (existing && existing.pass !== pass) {
+            stErr.textContent = "This username is already taken. Try another or switch to Sign In.";
+            stErr.classList.remove("hidden");
+            return;
+          }
+          const acc = { username: rawUser, name: handle, pass, createdAt: Date.now() };
+          localAccs[accKey] = acc;
+          try { localStorage.setItem("hablaflow_accounts", JSON.stringify(localAccs)); } catch (err) {}
+          if (base) {
+            try {
+              await fetch(`${base}/hablaflow_v6/accounts/${accKey}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(acc) });
+              await fetch(`${base}/hablaflow_v6/removed/${safeFbKey("student:" + handle)}.json`, { method: "DELETE" });
+            } catch (err) {}
+          }
+          saveSession({ name: handle, email: "Student Account", role: "student" });
+          document.getElementById("entry-gate").classList.add("hidden");
+          renderAll();
+          showToast(`Welcome, ${handle}!`);
+        } else {
+          if (!existing) { stErr.textContent = "Username not found. Tap Create Account first."; stErr.classList.remove("hidden"); return; }
+          if (existing.pass !== pass) { stErr.textContent = "Incorrect password."; stErr.classList.remove("hidden"); return; }
+          if (base) {
+            try { await fetch(`${base}/hablaflow_v6/removed/${safeFbKey("student:" + handle)}.json`, { method: "DELETE" }); } catch (err) {}
+          }
+          saveSession({ name: handle, email: "Student Account", role: "student" });
+          document.getElementById("entry-gate").classList.add("hidden");
+          renderAll();
+          showToast(`Welcome back, ${handle}!`);
+        }
+      });
+
+      // Settings expand & Dark Mode toggle + Admin Sync button
+      document.getElementById("drawer-settings-toggle").addEventListener("click", () => {
+        const panel = document.getElementById("drawer-settings-panel");
+        const chev = document.getElementById("drawer-settings-chevron");
+        panel.classList.toggle("hidden");
+        chev.style.transform = panel.classList.contains("hidden") ? "" : "rotate(90deg)";
+      });
+      document.getElementById("dark-mode-toggle").addEventListener("click", () => {
+        const isDark = document.body.classList.contains("dark-mode");
+        applyDarkMode(!isDark);
+      });
+      document.getElementById("admin-open-sync-btn").addEventListener("click", () => navigate("sync"));
+      document.getElementById("gate-admin-form").addEventListener("submit", e => {
+        e.preventDefault();
+        if (document.getElementById("gate-admin-pass").value !== ADMIN_PASSWORD) {
+          document.getElementById("gate-admin-error").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("gate-admin-error").classList.add("hidden");
+        saveSession({ name: "Admin", role: "admin" });
+        document.getElementById("entry-gate").classList.add("hidden");
+        renderAll();
+        showToast("Admin mode unlocked!");
+      });
+
+      // Header & Drawer
+      document.getElementById("brand-home-btn").addEventListener("click", () => navigate("home"));
+      document.getElementById("hamburger-btn").addEventListener("click", () => document.getElementById("menu-drawer-backdrop").classList.remove("hidden"));
+      document.getElementById("drawer-close-btn").addEventListener("click", () => document.getElementById("menu-drawer-backdrop").classList.add("hidden"));
+      document.getElementById("menu-drawer-backdrop").addEventListener("click", e => { if (e.target.id === "menu-drawer-backdrop") e.target.classList.add("hidden"); });
+      document.getElementById("drawer-logout-btn").addEventListener("click", () => {
+        clearSession();
+        document.getElementById("menu-drawer-backdrop").classList.add("hidden");
+        document.getElementById("entry-gate").classList.remove("hidden");
+      });
+      document.getElementById("drawer-ai-form").addEventListener("submit", e => {
+        e.preventDefault();
+        state.aiApiKey = document.getElementById("drawer-ai-key").value.trim();
+        saveState(); updateHeaderAndCounts();
+        showToast(state.aiApiKey ? "Groq AI key saved!" : "Cleared personal key.");
+      });
+
+      // Home 3 rectangular columns + Admin Users shortcut
+      document.getElementById("home-col-library").addEventListener("click", () => navigate("library"));
+      document.getElementById("home-col-quiz").addEventListener("click", () => navigate("quiz"));
+      document.getElementById("home-col-gramatica").addEventListener("click", () => navigate("gramatica"));
+      document.getElementById("home-open-users-btn").addEventListener("click", () => navigate("users"));
+      document.getElementById("users-refresh-btn").addEventListener("click", async () => { await pullCloud(false); renderUsersView(); });
+
+      // Global navigation buttons
+      document.querySelectorAll(".drawer-nav-btn").forEach(b => b.addEventListener("click", () => navigate(b.dataset.goto)));
+      document.querySelectorAll(".back-btn").forEach(b => b.addEventListener("click", () => navigate(b.dataset.back)));
+      document.querySelectorAll(".mob-btn").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.mob === "account") {
+          document.getElementById("menu-drawer-backdrop").classList.remove("hidden");
+        } else {
+          navigate(b.dataset.mob);
+        }
+      }));
+
+      // Folder sub-tabs
+      document.getElementById("folder-tab-materials").addEventListener("click", () => { state.folderSubTab = "materials"; renderFolderView(); });
+      document.getElementById("folder-tab-quiz").addEventListener("click", () => { state.folderSubTab = "quiz"; renderFolderView(); });
+
+      // Unified AI Search Bars (Home, Library, Gramática, Folder, Quiz)
+      document.querySelectorAll(".ai-search-form").forEach(form => {
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const inp = form.querySelector(".ai-search-input");
+          runAiSearch(form.dataset.scope, inp.value);
+        });
+      });
+      document.querySelectorAll(".ai-chip").forEach(chip => chip.addEventListener("click", () => {
+        const homeForm = document.querySelector('.ai-search-form[data-scope="home"]');
+        homeForm.querySelector(".ai-search-input").value = chip.dataset.aiChip;
+        runAiSearch("home", chip.dataset.aiChip);
+      }));
+
+      // Quiz & Flashcards controls
+      document.getElementById("quiz-subtab-quiz").addEventListener("click", () => { state.quizSubTab = "quiz"; renderQuizView(); });
+      document.getElementById("quiz-subtab-fc").addEventListener("click", () => { state.quizSubTab = "fc"; renderQuizView(); });
+      document.getElementById("qz-builder-form").addEventListener("submit", e => { e.preventDefault(); startMainQuiz(false); });
+      document.getElementById("qz-random-btn").addEventListener("click", () => startMainQuiz(true));
+      document.getElementById("qz-reset-btn").addEventListener("click", () => { state.quizIdx = 0; state.quizScore = 0; state.quizAnswered = false; renderQuizStage(); });
+      document.getElementById("fc-ai-gen-btn").addEventListener("click", generateAiFlashcards);
+      document.getElementById("fc-deck-select").addEventListener("change", () => { state.fcIndex = 0; state.fcFlipped = false; renderFlashcardsStage(); });
+
+      // Modals (PDF Reader & AI Chapter Exam)
+      document.getElementById("acq-close").addEventListener("click", () => document.getElementById("ai-chapter-quiz-modal").classList.add("hidden"));
+      document.getElementById("pdf-reader-close").addEventListener("click", closePdfReader);
+      document.getElementById("pdf-prev-page").addEventListener("click", () => renderPdfReaderPage(pdfReaderState.page - 1));
+      document.getElementById("pdf-next-page").addEventListener("click", () => renderPdfReaderPage(pdfReaderState.page + 1));
+      document.getElementById("pdf-page-input").addEventListener("change", e => { const n = parseInt(e.target.value, 10); if (!isNaN(n)) renderPdfReaderPage(n); });
+      document.getElementById("pdf-zoom-in").addEventListener("click", () => { pdfReaderState.scale = Math.min(3.0, +(pdfReaderState.scale + 0.25).toFixed(2)); renderPdfReaderPage(pdfReaderState.page); });
+      document.getElementById("pdf-zoom-out").addEventListener("click", () => { pdfReaderState.scale = Math.max(0.5, +(pdfReaderState.scale - 0.25).toFixed(2)); renderPdfReaderPage(pdfReaderState.page); });
+      document.getElementById("pdf-open-tab").addEventListener("click", () => { if (pdfReaderState.blobUrl) window.open(pdfReaderState.blobUrl, "_blank", "noopener"); });
+
+      // Cloud Sync & Backup
+      document.getElementById("cloud-sync-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        state.cloudDbUrl = document.getElementById("cs-db-url").value.trim().replace(/\/+$/, "");
+        saveState(); updateHeaderAndCounts();
+        await pushCloud(false);
+      });
+      document.getElementById("cs-pull-btn").addEventListener("click", () => pullCloud(false));
+      document.getElementById("backup-export-btn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(getPersistSnapshot(), null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "hablaflow_backup.json"; a.click();
+      });
+      document.getElementById("backup-import-input").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try { applySnapshot(JSON.parse(r.result)); saveState(); renderAll(); showToast("Backup restored!"); }
+          catch { showToast("Invalid JSON file.", "err"); }
+        };
+        r.readAsText(f);
+      });
+
+      renderAll();
+      pullCloud(true);
+      startPolling();
+      checkServerGroqStatus();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      init();
+      if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
