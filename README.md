@@ -1,11 +1,23 @@
-# HablaFlow v6 — Multi-User Spanish Learning App (Groq AI + Firebase Sync)
+# HablaFlow — Spanish Learning Platform (Vercel + Gemini AI + Google Drive + Supabase)
 
-## Files Included
-- `index.html`: Complete HablaFlow v6 web app (Admin password: `132354`)
-- `api/ai.js`: Vercel Serverless Groq AI endpoint (`GROQ_API_KEY` stays hidden on server)
-- `vercel.json`: Static + API routing
+## 1. Deploy to Vercel
+1. Unzip all files and upload them (including `api/ai.js`, `api/config.js`, `index.html`, `vercel.json`) to your GitHub repository.
+2. Import the repository in Vercel.
 
-## Deploy Steps
-1. Paste your Firebase Realtime Database URL into `DEFAULT_CLOUD_DB_URL` inside `index.html`.
-2. Upload `index.html`, `vercel.json`, `README.md`, and the `api` folder (`api/ai.js`) to GitHub.
-3. Import into Vercel (`habla-flow`), add Environment Variable `GROQ_API_KEY` = your `gsk_...` key, and Redeploy.
+## 2. Enable Google Gemini AI (Server-Side Secure)
+1. Get a free API key from [Google AI Studio](https://aistudio.google.com/).
+2. In **Vercel → Project Settings → Environment Variables**, add:
+   - `GEMINI_API_KEY` = your `AIza...` key
+   - *(Optional)* `GEMINI_PRIMARY_MODEL` = `gemini-3.8-flash`
+   - *(Optional)* `GEMINI_LITE_MODEL` = `gemini-3.5-flash-lite`
+3. Go to **Deployments → Redeploy** so the key activates for all users.
+
+## 3. Connect Supabase (Optional — Replaces Firebase Automatically)
+1. Open your Supabase project → **SQL Editor** → paste and run `supabase/schema.sql`.
+2. In **Vercel → Environment Variables**, add:
+   - `SUPABASE_URL` = your Supabase Project URL
+   - `SUPABASE_PUBLISHABLE_KEY` = your Supabase anon/publishable key
+3. **Redeploy** on Vercel — HablaFlow will automatically switch to Supabase sync!
+
+## 4. Google Drive Sharing Permissions
+For every PDF, Audio, Video, or Folder linked from Google Drive, set **General access → Anyone with the link (Viewer)** so students can open or preview it inside HablaFlow.
